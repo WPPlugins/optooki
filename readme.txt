@@ -4,7 +4,7 @@ Tags: cookie consent, gdpr, cookie banner, consent mode, privacy
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,13 +48,15 @@ Each choice is recorded on your Optooki server with its date, the categories acc
 
 == External services ==
 
-This plugin is the WordPress connector of the Optooki service, operated by Milkywi (France) at https://optooki.com. It needs an Optooki account to work; the server address is `https://consent.optooki.com`. The plugin sends nothing until you enter the server URL and the site ID in Settings > Optooki.
+This plugin is the WordPress connector of the Optooki service, operated by Milkywi (France) at https://optooki.com. It needs an Optooki account to work; the server address is `https://consent.optooki.com`. The plugin sends nothing until you connect it to Optooki, or enter the server URL and the site ID, in Settings > Optooki.
 
 Once configured, the following requests go to the server URL you entered, and to no other address:
 
 * **Banner script.** Every public page loads the banner script from `https://YOUR-SERVER/s/YOUR-SITE-ID.js`, and the banner then reads its published configuration from the same server. Like any file request, this sends the visitor's IP address, user agent and the page address to the server.
 * **Consent records.** When a visitor accepts, rejects or changes their choices, the banner sends a record to `https://YOUR-SERVER/v1/consents`: a random consent identifier, the categories accepted or refused, the banner version and language, the page address, whether the browser sent a Global Privacy Control signal, and the user agent. The server stores a truncated IP address (last byte of IPv4 removed, last 80 bits of IPv6 removed), never the full address.
 * **Connection test.** When an administrator clicks "Test the connection" on the settings page, WordPress requests `https://YOUR-SERVER/v1/public/sites/YOUR-SITE-ID/config`. No visitor data is sent.
+* **Connect to Optooki.** When an administrator clicks "Connect to Optooki", their browser opens `https://YOUR-SERVER/v1/connect/start` with the address of the settings page, a random one-time value and the domain of the site. After they sign in and pick the site, WordPress exchanges the one-time code it receives for the site ID and a read-only access key, by a request to `https://YOUR-SERVER/v1/connect/exchange`. No visitor data is sent.
+* **Summary.** Once connected, the "Optooki: cookie consent" widget of the admin dashboard requests `https://YOUR-SERVER/v1/connect/summary` with that read-only key, at most once every 15 minutes, to show the consents of the last 30 days and the last scan. "Disconnect" calls `https://YOUR-SERVER/v1/connect/revoke` and forgets the key. No visitor data is sent.
 
 The plugin itself sets no cookie, includes no tracking and contacts no other service. The banner stores the visitor's choice in a first-party cookie named `cm_consent`.
 
@@ -77,8 +79,8 @@ The file `includes/class-optooki-frontend.php` contains a list of address patter
 
 1. Install and activate the plugin.
 2. Create an account at https://app.optooki.com, add your site, customize the banner and publish it.
-3. In WordPress, open Settings > Optooki and enter the server URL (`https://consent.optooki.com`) and the site ID, shown in the "Installation" tab of the dashboard.
-4. Click "Test the connection". The banner now shows on your site.
+3. In WordPress, open Settings > Optooki and click "Connect to Optooki": sign in, pick the site (or create it), and you come back with the site ID and the server URL filled in. You can also enter them by hand: the site ID is shown in the "Installation" tab of the dashboard.
+4. Click "Test the connection". The banner now shows on your site, and a summary of your consents appears on the admin dashboard.
 
 == Frequently Asked Questions ==
 
@@ -126,6 +128,10 @@ Records are only accepted from the domain declared for the site in the Optooki d
 
 Allow your Optooki server in `script-src` (the banner script) and `connect-src` (consent records). Nothing is needed in `style-src` on current browsers: the banner uses constructed style sheets, which are not subject to it. If your policy relies on nonces, add the nonce to the banner tag with the core `wp_script_attributes` filter; the banner reuses it for the scripts it re-enables after consent.
 
+= Can I use a self-hosted Optooki server? =
+
+Yes. Declare it in wp-config.php, for example `define( 'OPTOOKI_CUSTOM_SERVER', 'https://consent.example.com' );`, then enter the same address in Settings > Optooki. Without this constant, only the official Optooki servers are accepted: the server address chooses the script loaded on every page of your site, so it must be chosen by whoever controls the site files. When the constant is set, only users allowed to add scripts (on a network, the super admins) can change the address.
+
 = Is the plugin translated? =
 
 The admin screens ship in English and French. The banner itself is translated from the Optooki dashboard, in English, French, German, Spanish and Italian.
@@ -140,6 +146,15 @@ The admin screens ship in English and French. The banner itself is translated fr
 
 == Changelog ==
 
+= 1.1.0 =
+* New: "Connect to Optooki" button. Sign in, pick the site, and the site ID and the server URL are filled in, with nothing to copy and paste.
+* New: "Optooki: cookie consent" widget on the admin dashboard: consents of the last 30 days, "accept all" rate, last scan and a link to the dashboard.
+* The connection uses a read-only key, kept apart from the settings, that can be revoked from the plugin or from the Optooki dashboard.
+
+= 1.0.1 =
+* Security: the server address can only be an official Optooki server, or a self-hosted server declared in wp-config.php (constant OPTOOKI_CUSTOM_SERVER). A site saved with another address loads the banner from the official server, and the settings page says why.
+* Security: on a network, only users allowed to add scripts can change the address of a declared self-hosted server.
+
 = 1.0.0 =
 * First public release.
 * Banner script printed with the WordPress script API, at the very top of the head.
@@ -149,6 +164,12 @@ The admin screens ship in English and French. The banner itself is translated fr
 
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Connect WordPress to Optooki in one click, and follow your consents from the admin dashboard.
+
+= 1.0.1 =
+Security update: the server address is restricted to the official Optooki servers, or to a self-hosted server declared in wp-config.php.
 
 = 1.0.0 =
 First public release.

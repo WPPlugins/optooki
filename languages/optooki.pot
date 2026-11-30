@@ -197,28 +197,8 @@ msgstr ""
 msgid "Set up in 3 steps"
 msgstr ""
 
-#: includes/class-optooki-settings.php:358
-msgid "Create your site"
-msgstr ""
-
-#: includes/class-optooki-settings.php:358
-msgid "in the Optooki dashboard and customize the banner."
-msgstr ""
-
 #: includes/class-optooki-settings.php:359
 msgid "Publish"
-msgstr ""
-
-#: includes/class-optooki-settings.php:359
-msgid "the configuration, then copy the server URL and the site ID."
-msgstr ""
-
-#: includes/class-optooki-settings.php:360
-msgid "Paste them here"
-msgstr ""
-
-#: includes/class-optooki-settings.php:360
-msgid "and test the connection. You are live!"
 msgstr ""
 
 #: includes/class-optooki-settings.php:365
@@ -251,4 +231,136 @@ msgstr ""
 
 #: includes/class-optooki-shortcodes.php:33
 msgid "Manage cookies"
+msgstr ""
+
+#. translators: %s: address of the official Optooki server.
+#: includes/class-optooki-settings.php:115
+#, php-format
+msgid "Only an official Optooki server (%s) can be used. A self-hosted server is declared in wp-config.php (constant OPTOOKI_CUSTOM_SERVER), never here."
+msgstr ""
+
+#: includes/class-optooki-settings.php:127
+msgid "Only a user allowed to add scripts (unfiltered_html) can change the server URL."
+msgstr ""
+
+#. translators: 1: saved server address, 2: address of the official Optooki server.
+#: includes/class-optooki-settings.php:321
+#, php-format
+msgid "The saved server address (%1$s) is neither an official Optooki server nor the self-hosted server declared in wp-config.php: the banner is loaded from %2$s instead."
+msgstr ""
+
+#: includes/class-optooki-connect.php:237
+msgid "Connected to Optooki. The site ID is filled in and the dashboard widget is ready."
+msgstr ""
+
+#: includes/class-optooki-connect.php:239
+msgid "Disconnected. The banner keeps working with the same site ID."
+msgstr ""
+
+#: includes/class-optooki-connect.php:241
+msgid "Connection cancelled."
+msgstr ""
+
+#: includes/class-optooki-connect.php:243
+msgid "The Optooki server could not be reached. Try again in a moment."
+msgstr ""
+
+#: includes/class-optooki-connect.php:246
+msgid "The connection link has expired or was already used. Click \"Connect to Optooki\" again."
+msgstr ""
+
+#: includes/class-optooki-connect.php:299
+msgid "Optooki: cookie consent"
+msgstr ""
+
+#: includes/class-optooki-connect.php:349
+msgid "Connect your Optooki account to set up the banner in one click and follow your consents here."
+msgstr ""
+
+#: includes/class-optooki-connect.php:350
+msgid "Connect your Optooki account to follow your consents and the last scan here."
+msgstr ""
+
+#: includes/class-optooki-connect.php:354 includes/class-optooki-settings.php:368 includes/class-optooki-settings.php:414
+msgid "Connect to Optooki"
+msgstr ""
+
+#: includes/class-optooki-connect.php:363
+msgid "The Optooki server could not be reached. The figures will come back on their own."
+msgstr ""
+
+#: includes/class-optooki-connect.php:379
+msgid "Banner published"
+msgstr ""
+
+#: includes/class-optooki-connect.php:381
+msgid "Not published yet"
+msgstr ""
+
+#: includes/class-optooki-connect.php:388
+msgid "accept all"
+msgstr ""
+
+#: includes/class-optooki-connect.php:392
+msgid "consents in 30 days"
+msgstr ""
+
+#: includes/class-optooki-connect.php:398
+msgid "Accept all"
+msgstr ""
+
+#: includes/class-optooki-connect.php:398
+msgid "Other choices"
+msgstr ""
+
+#. translators: 1: date of the last scan, 2: number of problems, 3: number of warnings.
+#: includes/class-optooki-connect.php:406
+#, php-format
+msgid "Last scan on %1$s. Problems: %2$d, warnings: %3$d."
+msgstr ""
+
+#: includes/class-optooki-connect.php:413
+msgid "No scan yet: run one from the Optooki dashboard to check your cookies."
+msgstr ""
+
+#: includes/class-optooki-connect.php:419 includes/class-optooki-settings.php:361
+msgid "Open the Optooki dashboard"
+msgstr ""
+
+#. translators: %s: name of the site in the Optooki dashboard.
+#: includes/class-optooki-settings.php:352
+#, php-format
+msgid "Connected to \"%s\" in Optooki"
+msgstr ""
+
+#: includes/class-optooki-settings.php:358
+msgid "The banner settings are filled in. The figures show up in the Optooki widget of your WordPress dashboard."
+msgstr ""
+
+#: includes/class-optooki-settings.php:363
+msgid "Disconnect"
+msgstr ""
+
+#: includes/class-optooki-settings.php:369
+msgid "Sign in to Optooki, pick or create the site: the settings below are filled in for you. No account yet? You can create one on the way."
+msgstr ""
+
+#: includes/class-optooki-settings.php:373
+msgid "Enter the values by hand"
+msgstr ""
+
+#: includes/class-optooki-settings.php:414
+msgid "and pick or create your site: the settings fill in on their own."
+msgstr ""
+
+#: includes/class-optooki-settings.php:415
+msgid "Customize the banner"
+msgstr ""
+
+#: includes/class-optooki-settings.php:415
+msgid "in the Optooki dashboard."
+msgstr ""
+
+#: includes/class-optooki-settings.php:416
+msgid "the configuration. You are live!"
 msgstr ""

@@ -101,11 +101,31 @@ final class Optooki_Settings {
 			if ( '' === $api_url ) {
 				self::error( 'api_url', __( 'The server URL is not valid.', 'optooki' ) );
 				$api_url = (string) $previous['api_url'];
-			} elseif ( ! self::is_secure_url( $api_url ) ) {
+			} elseif ( ! optooki_is_secure_url( $api_url ) ) {
 				// The banner script runs on every public page: it is only loaded over HTTPS.
 				self::error( 'api_url', __( 'The server URL must start with https://.', 'optooki' ) );
 				$api_url = (string) $previous['api_url'];
+			} elseif ( ! optooki_is_allowed_api_url( $api_url ) ) {
+				// The address chooses the script run on every page: a self-hosted server is
+				// declared in wp-config.php, never typed here.
+				self::error(
+					'api_url',
+					sprintf(
+						/* translators: %s: address of the official Optooki server. */
+						__( 'Only an official Optooki server (%s) can be used. A self-hosted server is declared in wp-config.php (constant OPTOOKI_CUSTOM_SERVER), never here.', 'optooki' ),
+						optooki_official_servers()[0]
+					)
+				);
+				$api_url = (string) $previous['api_url'];
 			}
+		}
+		// When a self-hosted server is allowed, choosing between it and the official one is
+		// choosing the script of every page: only for users allowed to add scripts (on a
+		// network, the super admins).
+		if ( '' !== optooki_custom_server() && untrailingslashit( (string) $api_url ) !== untrailingslashit( (string) $previous['api_url'] )
+			&& ! current_user_can( 'unfiltered_html' ) ) {
+			self::error( 'api_url_capability', __( 'Only a user allowed to add scripts (unfiltered_html) can change the server URL.', 'optooki' ) );
+			$api_url = (string) $previous['api_url'];
 		}
 		$output['api_url'] = $api_url;
 
@@ -122,23 +142,6 @@ final class Optooki_Settings {
 		}
 
 		return $output;
-	}
-
-	/**
-	 * HTTPS address, or plain HTTP on a local development host (localhost, *.test, *.local).
-	 *
-	 * @param string $url Server URL.
-	 */
-	private static function is_secure_url( string $url ): bool {
-		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
-		if ( 'https' === $scheme ) {
-			return true;
-		}
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		return 'http' === $scheme && (
-			in_array( $host, array( 'localhost', '127.0.0.1', '[::1]' ), true )
-			|| (bool) preg_match( '/\.(test|local|localhost)$/', $host )
-		);
 	}
 
 	/**
@@ -195,7 +198,8 @@ final class Optooki_Settings {
 			wp_send_json_error( array( 'message' => __( 'Fill in and save the server URL and the site ID first.', 'optooki' ) ) );
 		}
 
-		$url = untrailingslashit( $settings['api_url'] ) . '/v1/public/sites/' . rawurlencode( $settings['site_id'] ) . '/config';
+		// The server actually used: official, or declared in wp-config.php.
+		$url = optooki_api_url() . '/v1/public/sites/' . rawurlencode( $settings['site_id'] ) . '/config';
 		// The address comes from a setting: wp_safe_remote_get() refuses local and private
 		// network addresses and redirections to them.
 		$response = wp_safe_remote_get(
@@ -308,6 +312,26 @@ final class Optooki_Settings {
 			// Notices are printed by WordPress core for pages under Settings (options-head.php),
 			// then moved by core after this marker, below the header.
 			?>
+			<?php if ( optooki_api_url_replaced() ) : ?>
+				<div class="notice notice-warning"><p>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: saved server address, 2: address of the official Optooki server. */
+						__( 'The saved server address (%1$s) is neither an official Optooki server nor the self-hosted server declared in wp-config.php: the banner is loaded from %2$s instead.', 'optooki' ),
+						(string) $settings['api_url'],
+						optooki_official_servers()[0]
+					)
+				);
+				?>
+				</p></div>
+			<?php endif; ?>
+			<?php
+			list( $optooki_notice_type, $optooki_notice ) = Optooki_Connect::notice();
+			if ( '' !== $optooki_notice ) :
+				?>
+				<div class="notice notice-<?php echo esc_attr( $optooki_notice_type ); ?> is-dismissible"><p><?php echo esc_html( $optooki_notice ); ?></p></div>
+			<?php endif; ?>
 			<hr class="wp-header-end" />
 
 			<div class="optooki-grid">
@@ -316,11 +340,42 @@ final class Optooki_Settings {
 
 					<section class="optooki-card">
 						<h2><?php esc_html_e( 'Connection', 'optooki' ); ?></h2>
+						<?php $optooki_link = Optooki_Connect::connection(); ?>
+						<?php if ( $optooki_link ) : ?>
+							<div class="optooki-connect optooki-connect--linked">
+								<p class="optooki-connect__title">
+									<span class="optooki-dot optooki-dot--ok" aria-hidden="true"></span>
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: %s: name of the site in the Optooki dashboard. */
+											__( 'Connected to "%s" in Optooki', 'optooki' ),
+											'' !== (string) ( $optooki_link['site_name'] ?? '' ) ? (string) $optooki_link['site_name'] : (string) $settings['site_id']
+										)
+									);
+									?>
+								</p>
+								<p class="optooki-help"><?php esc_html_e( 'The banner settings are filled in. The figures show up in the Optooki widget of your WordPress dashboard.', 'optooki' ); ?></p>
+								<p class="optooki-connect__actions">
+									<?php if ( ! empty( $optooki_link['dashboard_url'] ) ) : ?>
+										<a class="button optooki-button-secondary" href="<?php echo esc_url( (string) $optooki_link['dashboard_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open the Optooki dashboard', 'optooki' ); ?></a>
+									<?php endif; ?>
+									<a class="optooki-link-danger" href="<?php echo esc_url( Optooki_Connect::disconnect_url() ); ?>"><?php esc_html_e( 'Disconnect', 'optooki' ); ?></a>
+								</p>
+							</div>
+						<?php else : ?>
+							<div class="optooki-connect">
+								<a class="button button-primary optooki-button-primary optooki-connect__button" href="<?php echo esc_url( Optooki_Connect::connect_url() ); ?>"><?php esc_html_e( 'Connect to Optooki', 'optooki' ); ?></a>
+								<p class="optooki-help"><?php esc_html_e( 'Sign in to Optooki, pick or create the site: the settings below are filled in for you. No account yet? You can create one on the way.', 'optooki' ); ?></p>
+							</div>
+						<?php endif; ?>
+						<details class="optooki-manual" <?php echo ( ! $optooki_link && '' !== (string) $settings['site_id'] ) ? 'open' : ''; ?>>
+							<summary><?php esc_html_e( 'Enter the values by hand', 'optooki' ); ?></summary>
 						<p class="optooki-card__intro"><?php esc_html_e( 'You will find these values in your Optooki dashboard, in the "Installation" tab of the site.', 'optooki' ); ?></p>
 
 						<div class="optooki-field">
 							<label for="optooki-api-url"><?php esc_html_e( 'Server URL', 'optooki' ); ?></label>
-							<input type="url" id="optooki-api-url" class="optooki-input" name="<?php echo esc_attr( OPTOOKI_OPTION ); ?>[api_url]" value="<?php echo esc_attr( (string) $settings['api_url'] ); ?>" placeholder="https://consent.optooki.com" autocomplete="off" />
+							<input type="url" id="optooki-api-url" class="optooki-input" name="<?php echo esc_attr( OPTOOKI_OPTION ); ?>[api_url]" value="<?php echo esc_attr( '' !== (string) $settings['api_url'] ? (string) $settings['api_url'] : Optooki_Connect::server() ); ?>" placeholder="https://consent.optooki.com" autocomplete="off" />
 						</div>
 
 						<div class="optooki-field">
@@ -334,6 +389,7 @@ final class Optooki_Settings {
 							</button>
 							<span class="optooki-test__result" id="optooki-test-result" role="status" aria-live="polite"></span>
 						</div>
+						</details>
 					</section>
 
 					<section class="optooki-card">
@@ -355,9 +411,9 @@ final class Optooki_Settings {
 					<section class="optooki-card">
 						<h2><?php esc_html_e( 'Set up in 3 steps', 'optooki' ); ?></h2>
 						<ol class="optooki-steps">
-							<li><strong><?php esc_html_e( 'Create your site', 'optooki' ); ?></strong><span><?php esc_html_e( 'in the Optooki dashboard and customize the banner.', 'optooki' ); ?></span></li>
-							<li><strong><?php esc_html_e( 'Publish', 'optooki' ); ?></strong><span><?php esc_html_e( 'the configuration, then copy the server URL and the site ID.', 'optooki' ); ?></span></li>
-							<li><strong><?php esc_html_e( 'Paste them here', 'optooki' ); ?></strong><span><?php esc_html_e( 'and test the connection. You are live!', 'optooki' ); ?></span></li>
+							<li><strong><?php esc_html_e( 'Connect to Optooki', 'optooki' ); ?></strong><span><?php esc_html_e( 'and pick or create your site: the settings fill in on their own.', 'optooki' ); ?></span></li>
+							<li><strong><?php esc_html_e( 'Customize the banner', 'optooki' ); ?></strong><span><?php esc_html_e( 'in the Optooki dashboard.', 'optooki' ); ?></span></li>
+							<li><strong><?php esc_html_e( 'Publish', 'optooki' ); ?></strong><span><?php esc_html_e( 'the configuration. You are live!', 'optooki' ); ?></span></li>
 						</ol>
 					</section>
 
