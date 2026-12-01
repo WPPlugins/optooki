@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "optooki/preferences-button",
+	"title": "Manage cookies button",
+	"category": "widgets",
+	"description": "Button that opens the cookie preferences of the Optooki banner.",
+	"keywords": [ "cookies", "consent", "gdpr", "optooki" ],
+	"textdomain": "optooki",
+	"attributes": {
+		"label": { "type": "string", "default": "" },
+		"textAlign": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"html": false,
+		"color": { "background": true, "text": true },
+		"typography": { "fontSize": true },
+		"spacing": { "padding": true, "margin": true },
+		"__experimentalBorder": { "radius": true }
+	},
+	"editorScript": "optooki-blocks"
+}

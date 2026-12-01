@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "optooki/cookie-list",
+	"title": "Cookie list",
+	"category": "widgets",
+	"description": "Table of the cookies of the site by category, kept up to date from your Optooki dashboard. For your cookie policy.",
+	"keywords": [ "cookies", "cookie policy", "gdpr", "optooki" ],
+	"textdomain": "optooki",
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true }
+	},
+	"editorScript": "optooki-blocks"
+}

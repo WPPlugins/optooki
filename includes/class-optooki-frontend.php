@@ -22,6 +22,10 @@ final class Optooki_Frontend {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'filter_script_tag' ), 10, 3 );
 		add_filter( 'embed_oembed_html', array( __CLASS__, 'filter_oembed' ), 10, 2 );
+		// Iframes pasted in the content (map, booking widget, playlist…), not only oEmbed.
+		foreach ( array( 'the_content', 'widget_text_content', 'widget_block_content' ) as $hook ) {
+			add_filter( $hook, array( __CLASS__, 'filter_iframes' ), 99 );
+		}
 		add_filter( 'wp_get_consent_type', array( __CLASS__, 'consent_type' ) );
 	}
 
@@ -52,6 +56,11 @@ final class Optooki_Frontend {
 		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_feed() ) {
 			return false;
 		}
+		// No banner inside the preview of a page builder: it would cover the page being edited,
+		// and hold the embeds the editor shows. Only for people allowed to edit.
+		if ( self::builder_preview() ) {
+			return false;
+		}
 		/**
 		 * Disables the banner on some requests.
 		 *
@@ -61,10 +70,32 @@ final class Optooki_Frontend {
 	}
 
 	/**
+	 * Is this request the preview of a page builder (Elementor, Divi, Beaver Builder, Bricks,
+	 * Oxygen, Breakdance, the customizer)?
+	 */
+	private static function builder_preview(): bool {
+		if ( function_exists( 'is_customize_preview' ) && is_customize_preview() ) {
+			return true;
+		}
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read only.
+		$keys = array( 'elementor-preview', 'et_fb', 'fl_builder', 'bricks', 'ct_builder', 'breakdance_iframe', 'vcv-editable' );
+		$hit  = false;
+		foreach ( $keys as $key ) {
+			if ( isset( $_GET[ $key ] ) ) {
+				$hit = true;
+				break;
+			}
+		}
+		// phpcs:enable
+		return $hit && current_user_can( 'edit_posts' );
+	}
+
+	/**
 	 * Synchronous script at the very top of <head>: required to block trackers before they run.
 	 *
 	 * It is printed rather than enqueued because it must come before every other script,
-	 * without async or defer. data-cfasync="false" keeps Cloudflare Rocket Loader from deferring it.
+	 * without async or defer. The attributes of Optooki_Compat keep Cloudflare Rocket Loader, Autoptimize, LiteSpeed and
+	 * other optimizers from deferring or combining it.
 	 */
 	public static function print_banner_script(): void {
 		if ( ! self::is_active() ) {
@@ -75,10 +106,14 @@ final class Optooki_Frontend {
 			wp_print_inline_script_tag( "window.wp_consent_type = 'optin';" );
 		}
 		wp_print_script_tag(
-			array(
-				'src'          => esc_url( optooki_script_url() ),
-				'data-optooki' => true,
-				'data-cfasync' => 'false',
+			array_merge(
+				array(
+					'src'          => esc_url( optooki_script_url() ),
+					'data-optooki' => true,
+				),
+				Optooki_Compat::banner_attributes(),
+				// Read by the banner: no banner on this page, trackers stay blocked.
+				Optooki_Pages::hide_here() ? array( 'data-cm-hide' => true ) : array()
 			)
 		);
 	}
@@ -112,42 +147,82 @@ final class Optooki_Frontend {
 	}
 
 	/**
-	 * URL pattern to consent category map.
+	 * Built-in list, used only until the configuration of the site has been read from the
+	 * Optooki server (first minutes after the connection, server unreachable since then).
 	 *
 	 * These are patterns, not endpoints: the plugin never requests these addresses. It only
-	 * compares the scripts already printed in the page against them, so that third-party
-	 * trackers added by the theme or other plugins are held until the visitor consents.
+	 * compares the scripts already printed in the page against them.
+	 *
+	 * @return array<int, array{0: string, 1: string, 2: string}> [pattern, category, service].
+	 */
+	private static function builtin_patterns(): array {
+		return array(
+			array( 'googletagmanager.com/gtag', 'analytics', 'google-analytics' ),
+			array( 'google-analytics.com', 'analytics', 'google-analytics' ),
+			array( 'connect.facebook.net', 'marketing', 'facebook-pixel' ),
+			array( 'static.hotjar.com', 'analytics', 'hotjar' ),
+			array( 'clarity.ms', 'analytics', 'microsoft-clarity' ),
+			array( 'snap.licdn.com', 'marketing', 'linkedin-insight' ),
+			array( 'analytics.tiktok.com', 'marketing', 'tiktok-pixel' ),
+			array( 'youtube-nocookie', 'marketing', 'youtube' ),
+			array( 'youtube.com', 'marketing', 'youtube' ),
+			array( 'youtu.be', 'marketing', 'youtube' ),
+			array( 'player.vimeo.com', 'preferences', 'vimeo' ),
+		);
+	}
+
+	/**
+	 * Patterns held until consent: the services declared in the Optooki dashboard (with the
+	 * address patterns of the catalog), plus those added by the `optooki_blocked_scripts` filter.
+	 *
+	 * @return array<int, array{0: string, 1: string, 2: string}> [pattern, category, service].
+	 */
+	public static function patterns(): array {
+		$list = Optooki_Remote::patterns();
+		if ( null === $list ) {
+			$list = self::builtin_patterns();
+		}
+		/**
+		 * Extends the list of scripts blocked until consent.
+		 *
+		 * @param array<string, string> $map URL pattern => category (preferences, analytics, marketing).
+		 */
+		$extra = apply_filters( 'optooki_blocked_scripts', array() );
+		if ( is_array( $extra ) ) {
+			foreach ( $extra as $pattern => $category ) {
+				if ( is_string( $pattern ) && '' !== $pattern && is_string( $category ) ) {
+					array_unshift( $list, array( $pattern, sanitize_key( $category ), '' ) );
+				}
+			}
+		}
+		return $list;
+	}
+
+	/**
+	 * URL pattern to consent category map (kept for code that read it before 1.2).
 	 *
 	 * @return array<string, string>
 	 */
 	public static function blocked_scripts(): array {
-		$map = array(
-			'googletagmanager.com/gtag' => 'analytics',
-			'google-analytics.com'      => 'analytics',
-			'connect.facebook.net'      => 'marketing',
-			'static.hotjar.com'         => 'analytics',
-			'clarity.ms'                => 'analytics',
-			'snap.licdn.com'            => 'marketing',
-			'analytics.tiktok.com'      => 'marketing',
-		);
-		/**
-		 * Extends the list of scripts blocked until consent.
-		 *
-		 * @param array<string, string> $map URL pattern => category (necessary, preferences, analytics, marketing).
-		 */
-		$map = apply_filters( 'optooki_blocked_scripts', $map );
-		return is_array( $map ) ? $map : array();
+		$map = array();
+		foreach ( self::patterns() as $entry ) {
+			if ( ! isset( $map[ $entry[0] ] ) ) {
+				$map[ $entry[0] ] = $entry[1];
+			}
+		}
+		return $map;
 	}
 
 	/**
-	 * Category matching a URL, or null.
+	 * Category and service matching a URL, or null.
 	 *
-	 * @param string $src Script URL.
+	 * @param string $src Script or iframe URL.
+	 * @return array{0: string, 1: string}|null
 	 */
-	private static function category_for( string $src ): ?string {
-		foreach ( self::blocked_scripts() as $pattern => $category ) {
-			if ( '' !== $pattern && false !== stripos( $src, (string) $pattern ) ) {
-				return sanitize_key( (string) $category );
+	public static function match( string $src ): ?array {
+		foreach ( self::patterns() as $entry ) {
+			if ( '' !== $entry[0] && false !== stripos( $src, $entry[0] ) ) {
+				return array( sanitize_key( $entry[1] ), sanitize_key( $entry[2] ) );
 			}
 		}
 		return null;
@@ -173,10 +248,11 @@ final class Optooki_Frontend {
 		if ( ! is_string( $tag ) || ! is_string( $src ) || '' === $src || ! self::auto_block_enabled() ) {
 			return $tag;
 		}
-		$category = self::category_for( $src );
-		if ( null === $category ) {
+		$found = self::match( $src );
+		if ( null === $found ) {
 			return $tag;
 		}
+		$category = $found[0];
 		// $tag may hold inline scripts (wp_add_inline_script) before or after the external one:
 		// only the tag carrying src is held. A specific type (module…) is kept in data-cm-type,
 		// which the banner restores on activation.
@@ -203,7 +279,7 @@ final class Optooki_Frontend {
 	}
 
 	/**
-	 * Blocks YouTube and Vimeo iframes embedded through oEmbed.
+	 * Holds the iframes of declared services embedded through oEmbed (YouTube, Vimeo, Spotify…).
 	 *
 	 * @param string $html Embed HTML.
 	 * @param string $url  Embedded URL.
@@ -213,22 +289,53 @@ final class Optooki_Frontend {
 		if ( ! is_string( $html ) || ! self::auto_block_enabled() || false === stripos( $html, '<iframe' ) ) {
 			return $html;
 		}
-		$embeds = array(
-			'youtube.com'      => array( 'marketing', 'youtube' ),
-			'youtu.be'         => array( 'marketing', 'youtube' ),
-			'youtube-nocookie' => array( 'marketing', 'youtube' ),
-			'vimeo.com'        => array( 'preferences', 'vimeo' ),
-		);
-		foreach ( $embeds as $needle => $info ) {
-			if ( false !== stripos( $html, $needle ) || false !== stripos( (string) $url, $needle ) ) {
-				return preg_replace(
-					'/<iframe\b([^>]*?)\ssrc=/i',
-					sprintf( '<iframe data-cm-category="%s" data-cm-service="%s"$1 data-cm-src=', esc_attr( $info[0] ), esc_attr( $info[1] ) ),
-					$html,
-					1
-				);
-			}
+		return self::hold_iframes( $html, is_string( $url ) ? $url : '' );
+	}
+
+	/**
+	 * Holds the iframes of declared services written in the content (Google map, Calendly…).
+	 *
+	 * @param string $html Content.
+	 * @return string
+	 */
+	public static function filter_iframes( $html ) {
+		if ( ! is_string( $html ) || ! self::auto_block_enabled() || false === stripos( $html, '<iframe' ) ) {
+			return $html;
 		}
-		return $html;
+		return self::hold_iframes( $html, '' );
+	}
+
+	/**
+	 * Moves `src` to `data-cm-src` on each iframe of a declared service: the banner puts a
+	 * placeholder in its place, with a button to allow it.
+	 *
+	 * @param string $html     HTML holding iframes.
+	 * @param string $fallback URL to test when the iframe address does not match (oEmbed URL).
+	 */
+	private static function hold_iframes( string $html, string $fallback ): string {
+		$result = preg_replace_callback(
+			'/<iframe\b([^>]*?)\ssrc=(["\'])([^"\']*)\2([^>]*)>/i',
+			static function ( array $m ) use ( $fallback ): string {
+				$found = self::match( html_entity_decode( $m[3] ) );
+				if ( null === $found && '' !== $fallback ) {
+					$found = self::match( $fallback );
+				}
+				if ( null === $found || false !== stripos( $m[1] . $m[4], 'data-cm-src' ) ) {
+					return $m[0];
+				}
+				return sprintf(
+					'<iframe data-cm-category="%s"%s%s data-cm-src=%s%s%s%s>',
+					esc_attr( $found[0] ),
+					'' !== $found[1] ? sprintf( ' data-cm-service="%s"', esc_attr( $found[1] ) ) : '',
+					$m[1],
+					$m[2],
+					$m[3],
+					$m[2],
+					$m[4]
+				);
+			},
+			$html
+		);
+		return is_string( $result ) ? $result : $html;
 	}
 }

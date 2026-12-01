@@ -3,7 +3,7 @@
  * Plugin Name:       Optooki
  * Plugin URI:        https://optooki.com/wordpress
  * Description:       GDPR cookie consent banner: blocks trackers until consent, Google Consent Mode v2, consent records and a preference center. Connects to your Optooki server.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Optooki
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OPTOOKI_VERSION', '1.1.0' );
+define( 'OPTOOKI_VERSION', '1.2.0' );
 define( 'OPTOOKI_FILE', __FILE__ );
 define( 'OPTOOKI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OPTOOKI_URL', plugin_dir_url( __FILE__ ) );
@@ -28,8 +28,15 @@ define( 'OPTOOKI_OPTION', 'optooki_settings' );
 
 require_once OPTOOKI_DIR . 'includes/class-optooki-settings.php';
 require_once OPTOOKI_DIR . 'includes/class-optooki-connect.php';
+require_once OPTOOKI_DIR . 'includes/class-optooki-remote.php';
+require_once OPTOOKI_DIR . 'includes/class-optooki-compat.php';
+require_once OPTOOKI_DIR . 'includes/class-optooki-health.php';
 require_once OPTOOKI_DIR . 'includes/class-optooki-frontend.php';
 require_once OPTOOKI_DIR . 'includes/class-optooki-shortcodes.php';
+require_once OPTOOKI_DIR . 'includes/class-optooki-blocks.php';
+require_once OPTOOKI_DIR . 'includes/class-optooki-network.php';
+require_once OPTOOKI_DIR . 'includes/class-optooki-pages.php';
+require_once OPTOOKI_DIR . 'includes/class-optooki-journal.php';
 
 /**
  * Default settings.
@@ -57,7 +64,53 @@ function optooki_get_settings(): array {
 	if ( ! is_array( $saved ) ) {
 		$saved = array();
 	}
-	return array_merge( optooki_default_settings(), $saved );
+	return array_merge( optooki_default_settings(), $saved, optooki_locked_settings() );
+}
+
+/**
+ * Settings fixed in wp-config.php, which the settings page shows but cannot change. For
+ * agencies that deploy the same configuration on many sites:
+ *
+ *     define( 'OPTOOKI_SITE_ID', 'site_xxxxxxxx' );
+ *     // On a network, one ID per site, by site number or by domain:
+ *     define( 'OPTOOKI_SITE_ID', array( 2 => 'site_aaaa', 'shop.example.com' => 'site_bbbb' ) );
+ *     define( 'OPTOOKI_ENABLED', true );
+ *     define( 'OPTOOKI_AUTO_BLOCK', true );
+ *     define( 'OPTOOKI_WP_CONSENT_API', true );
+ *     define( 'OPTOOKI_HIDE_FOR_ADMINS', false );
+ *
+ * With a site ID set here, the server is the one of OPTOOKI_CUSTOM_SERVER, or the official one.
+ *
+ * @return array<string, mixed>
+ */
+function optooki_locked_settings(): array {
+	$locked = array();
+	if ( defined( 'OPTOOKI_SITE_ID' ) ) {
+		$value = OPTOOKI_SITE_ID;
+		if ( is_array( $value ) ) {
+			$host  = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+			$blog  = function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1;
+			$value = $value[ $blog ] ?? ( $value[ (string) $blog ] ?? ( $value[ $host ] ?? '' ) );
+		}
+		$value = is_string( $value ) ? trim( $value ) : '';
+		if ( preg_match( '/^[A-Za-z0-9_-]{4,64}$/', $value ) ) {
+			$locked['site_id'] = $value;
+			$custom            = optooki_custom_server();
+			$locked['api_url'] = '' !== $custom ? $custom : optooki_official_servers()[0];
+		}
+	}
+	$flags = array(
+		'OPTOOKI_ENABLED'         => 'enabled',
+		'OPTOOKI_AUTO_BLOCK'      => 'auto_block_wp_scripts',
+		'OPTOOKI_WP_CONSENT_API'  => 'wp_consent_api',
+		'OPTOOKI_HIDE_FOR_ADMINS' => 'exclude_logged_in_admins',
+	);
+	foreach ( $flags as $constant => $key ) {
+		if ( defined( $constant ) ) {
+			$locked[ $key ] = (bool) constant( $constant );
+		}
+	}
+	return $locked;
 }
 
 /**
@@ -194,10 +247,21 @@ add_action(
 	static function () {
 		Optooki_Settings::init();
 		Optooki_Connect::init();
+		Optooki_Remote::init();
+		Optooki_Compat::init();
+		Optooki_Health::init();
 		Optooki_Frontend::init();
 		Optooki_Shortcodes::init();
+		Optooki_Blocks::init();
+		Optooki_Network::init();
+		Optooki_Pages::init();
 	}
 );
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once OPTOOKI_DIR . 'includes/class-optooki-cli.php';
+	WP_CLI::add_command( 'optooki', 'Optooki_CLI' );
+}
 
 // Declares compatibility with the WP Consent API.
 add_filter( 'wp_consent_api_registered_' . plugin_basename( __FILE__ ), '__return_true' );

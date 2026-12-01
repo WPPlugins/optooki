@@ -290,6 +290,13 @@ final class Optooki_Connect {
 	}
 
 	/**
+	 * Forgets the cached summary: the next read asks the server again.
+	 */
+	public static function flush_summary(): void {
+		delete_transient( self::SUMMARY_CACHE );
+	}
+
+	/**
 	 * Adds the widget for administrators.
 	 */
 	public static function add_widget(): void {
@@ -413,7 +420,26 @@ final class Optooki_Connect {
 					esc_html_e( 'No scan yet: run one from the Optooki dashboard to check your cookies.', 'optooki' );
 				}
 				?>
+				<?php if ( $dashboard ) : ?>
+					<a href="<?php echo esc_url( untrailingslashit( $dashboard ) . '/scanner' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Run a scan', 'optooki' ); ?></a>
+				<?php endif; ?>
 			</p>
+			<?php $problems = Optooki_Health::problems( Optooki_Health::checks() ); ?>
+			<?php if ( $problems > 0 ) : ?>
+				<p class="optooki-widget__health">
+					<a href="<?php echo esc_url( $settings_url . '#optooki-health' ); ?>">
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %d: number of points to check. */
+								_n( '%d point to check in the installation', '%d points to check in the installation', $problems, 'optooki' ),
+								$problems
+							)
+						);
+						?>
+					</a>
+				</p>
+			<?php endif; ?>
 			<p class="optooki-widget__actions">
 				<?php if ( $dashboard ) : ?>
 					<a class="button" href="<?php echo esc_url( $dashboard ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open the Optooki dashboard', 'optooki' ); ?></a>

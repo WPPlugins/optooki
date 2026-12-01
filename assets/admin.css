@@ -592,3 +592,291 @@
   align-items: center;
   justify-content: center;
 }
+
+/* State of the installation */
+
+.optooki-health {
+  margin-bottom: 24px;
+}
+
+.optooki-health__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 8px;
+}
+
+.optooki-health__head h2 {
+  margin: 0;
+}
+
+.optooki-health__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.optooki-health__item {
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--optooki-border);
+}
+
+.optooki-health__item:first-child {
+  border-top: 0;
+}
+
+.optooki-health__title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.optooki-health__icon {
+  display: inline-flex;
+  flex: none;
+  margin-top: 1px;
+}
+
+.optooki-health__item--good .optooki-health__icon {
+  color: #16a34a;
+}
+
+.optooki-health__item--recommended .optooki-health__icon {
+  color: #d97706;
+}
+
+.optooki-health__item--critical .optooki-health__icon {
+  color: #dc2626;
+}
+
+.optooki-health__item--info .optooki-health__icon {
+  color: var(--optooki-muted);
+}
+
+.optooki-health__item--good .optooki-health__title {
+  font-weight: 500;
+}
+
+.optooki-health__text,
+.optooki-health__actions {
+  margin: 4px 0 0 28px;
+}
+
+.optooki-health__text {
+  color: var(--optooki-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.optooki-health__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.optooki-widget__health {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  background: #fffbeb;
+  font-weight: 600;
+}
+
+.optooki-widget__health a {
+  color: #b45309;
+}
+
+.optooki-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--optooki-surface);
+  border: 1px solid var(--optooki-border);
+  color: var(--optooki-muted);
+  font-size: 12px;
+}
+
+.optooki-switch input:disabled + .optooki-switch__track {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.optooki-input:disabled {
+  background: var(--optooki-surface);
+  color: var(--optooki-muted);
+  cursor: not-allowed;
+}
+
+.optooki-network code {
+  font-size: 12px;
+}
+
+.optooki-network td {
+  vertical-align: middle;
+}
+
+.optooki-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+}
+
+/* Tabs */
+
+.optooki-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--optooki-border);
+  overflow-x: auto;
+}
+
+.optooki-tabs__tab {
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--optooki-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.optooki-tabs__tab:hover,
+.optooki-tabs__tab:focus {
+  color: var(--optooki-text);
+}
+
+.optooki-tabs__tab[aria-current='page'] {
+  border-bottom-color: var(--optooki-primary);
+  color: var(--optooki-primary);
+}
+
+/* Consent records */
+
+.optooki-journal__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0 12px;
+}
+
+.optooki-journal__filters label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.optooki-wrap .optooki-journal__filters .optooki-input {
+  height: 40px;
+  min-height: 40px;
+  max-width: 100%;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.optooki-wrap .optooki-journal__filters select.optooki-input {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.optooki-journal__filters label span {
+  color: var(--optooki-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.optooki-journal__filters .button {
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+}
+
+.optooki-journal__count {
+  margin: 0 0 8px;
+  color: var(--optooki-muted);
+  font-size: 13px;
+}
+
+.optooki-journal__scroll {
+  overflow-x: auto;
+}
+
+.optooki-journal__table {
+  min-width: 640px;
+  border-color: var(--optooki-border);
+}
+
+.optooki-journal__table th,
+.optooki-journal__table td {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.optooki-journal__when span {
+  display: block;
+  color: var(--optooki-muted);
+  font-size: 12px;
+}
+
+.optooki-journal__table code {
+  font-size: 12px;
+}
+
+.optooki-journal__url {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.optooki-journal__empty {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px dashed var(--optooki-border);
+  border-radius: 10px;
+  background: var(--optooki-surface);
+}
+
+.optooki-journal__empty p {
+  margin: 0 0 10px;
+}
+
+.optooki-journal__empty p:last-child {
+  margin-bottom: 0;
+}
+
+.optooki-journal__pages {
+  margin: 14px 0 0;
+}
+
+.optooki-journal__pages .page-numbers {
+  display: inline-block;
+  min-width: 32px;
+  padding: 4px 8px;
+  margin-right: 4px;
+  border: 1px solid var(--optooki-border);
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.optooki-journal__pages .current {
+  border-color: var(--optooki-primary);
+  color: var(--optooki-primary);
+  font-weight: 600;
+}

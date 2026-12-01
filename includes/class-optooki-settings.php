@@ -141,6 +141,14 @@ final class Optooki_Settings {
 			$output[ $key ] = ! empty( $input[ $key ] );
 		}
 
+		// Settings fixed in wp-config.php are not in the form (their fields are disabled): the
+		// saved value is kept as it was, for the day the constant is removed.
+		$saved = get_option( OPTOOKI_OPTION, array() );
+		$saved = array_merge( optooki_default_settings(), is_array( $saved ) ? $saved : array() );
+		foreach ( array_keys( optooki_locked_settings() ) as $key ) {
+			$output[ $key ] = $saved[ $key ];
+		}
+
 		return $output;
 	}
 
@@ -263,16 +271,20 @@ final class Optooki_Settings {
 	 * @param array<string, mixed> $settings Current settings.
 	 */
 	private static function toggle( string $key, string $label, string $help, array $settings ): void {
-		$id = 'optooki-' . str_replace( '_', '-', $key );
+		$id     = 'optooki-' . str_replace( '_', '-', $key );
+		$locked = array_key_exists( $key, optooki_locked_settings() );
 		?>
 		<div class="optooki-toggle-row">
 			<label class="optooki-switch" for="<?php echo esc_attr( $id ); ?>">
-				<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( OPTOOKI_OPTION . '[' . $key . ']' ); ?>" value="1" <?php checked( ! empty( $settings[ $key ] ) ); ?> />
+				<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( OPTOOKI_OPTION . '[' . $key . ']' ); ?>" value="1" <?php checked( ! empty( $settings[ $key ] ) ); ?> <?php disabled( $locked ); ?> />
 				<span class="optooki-switch__track" aria-hidden="true"></span>
 			</label>
 			<div>
 				<label class="optooki-toggle-row__label" for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
 				<p class="optooki-help"><?php echo esc_html( $help ); ?></p>
+				<?php if ( $locked ) : ?>
+					<p class="optooki-locked"><?php esc_html_e( 'Set in wp-config.php: it cannot be changed here.', 'optooki' ); ?></p>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php
@@ -332,7 +344,31 @@ final class Optooki_Settings {
 				?>
 				<div class="notice notice-<?php echo esc_attr( $optooki_notice_type ); ?> is-dismissible"><p><?php echo esc_html( $optooki_notice ); ?></p></div>
 			<?php endif; ?>
+			<?php $optooki_fixed = Optooki_Health::notice(); ?>
+			<?php if ( '' !== $optooki_fixed ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $optooki_fixed ); ?></p></div>
+			<?php endif; ?>
 			<hr class="wp-header-end" />
+
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- choice of tab only.
+			$optooki_tab = isset( $_GET['tab'] ) && 'journal' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ? 'journal' : 'settings';
+			$optooki_url = admin_url( 'options-general.php?page=optooki' );
+			?>
+			<nav class="optooki-tabs" aria-label="<?php esc_attr_e( 'Optooki sections', 'optooki' ); ?>">
+				<a class="optooki-tabs__tab" href="<?php echo esc_url( $optooki_url ); ?>"<?php echo 'settings' === $optooki_tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Settings', 'optooki' ); ?></a>
+				<a class="optooki-tabs__tab" href="<?php echo esc_url( add_query_arg( 'tab', 'journal', $optooki_url ) ); ?>"<?php echo 'journal' === $optooki_tab ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Consent records', 'optooki' ); ?></a>
+			</nav>
+
+			<?php if ( 'journal' === $optooki_tab ) : ?>
+				<?php Optooki_Journal::render(); ?>
+		</div>
+				<?php
+				return;
+			endif;
+			?>
+
+			<?php Optooki_Health::render_card(); ?>
 
 			<div class="optooki-grid">
 				<form method="post" action="options.php" class="optooki-main">
@@ -369,20 +405,23 @@ final class Optooki_Settings {
 								<p class="optooki-help"><?php esc_html_e( 'Sign in to Optooki, pick or create the site: the settings below are filled in for you. No account yet? You can create one on the way.', 'optooki' ); ?></p>
 							</div>
 						<?php endif; ?>
-						<details class="optooki-manual" <?php echo ( ! $optooki_link && '' !== (string) $settings['site_id'] ) ? 'open' : ''; ?>>
+						<details class="optooki-manual" <?php echo ( ( ! $optooki_link && '' !== (string) $settings['site_id'] ) || array_key_exists( 'site_id', optooki_locked_settings() ) ) ? 'open' : ''; ?>>
 							<summary><?php esc_html_e( 'Enter the values by hand', 'optooki' ); ?></summary>
 						<p class="optooki-card__intro"><?php esc_html_e( 'You will find these values in your Optooki dashboard, in the "Installation" tab of the site.', 'optooki' ); ?></p>
 
 						<div class="optooki-field">
 							<label for="optooki-api-url"><?php esc_html_e( 'Server URL', 'optooki' ); ?></label>
-							<input type="url" id="optooki-api-url" class="optooki-input" name="<?php echo esc_attr( OPTOOKI_OPTION ); ?>[api_url]" value="<?php echo esc_attr( '' !== (string) $settings['api_url'] ? (string) $settings['api_url'] : Optooki_Connect::server() ); ?>" placeholder="https://consent.optooki.com" autocomplete="off" />
+							<input type="url" id="optooki-api-url" class="optooki-input" name="<?php echo esc_attr( OPTOOKI_OPTION ); ?>[api_url]" <?php disabled( array_key_exists( 'api_url', optooki_locked_settings() ) ); ?> value="<?php echo esc_attr( '' !== (string) $settings['api_url'] ? (string) $settings['api_url'] : Optooki_Connect::server() ); ?>" placeholder="https://consent.optooki.com" autocomplete="off" />
 						</div>
 
 						<div class="optooki-field">
 							<label for="optooki-site-id"><?php esc_html_e( 'Site ID', 'optooki' ); ?></label>
-							<input type="text" id="optooki-site-id" class="optooki-input optooki-input--mono" name="<?php echo esc_attr( OPTOOKI_OPTION ); ?>[site_id]" value="<?php echo esc_attr( (string) $settings['site_id'] ); ?>" pattern="[A-Za-z0-9_-]{4,64}" placeholder="site_xxxxxxxx" autocomplete="off" />
+							<input type="text" id="optooki-site-id" class="optooki-input optooki-input--mono" name="<?php echo esc_attr( OPTOOKI_OPTION ); ?>[site_id]" <?php disabled( array_key_exists( 'site_id', optooki_locked_settings() ) ); ?> value="<?php echo esc_attr( (string) $settings['site_id'] ); ?>" pattern="[A-Za-z0-9_-]{4,64}" placeholder="site_xxxxxxxx" autocomplete="off" />
 						</div>
 
+						<?php if ( array_key_exists( 'site_id', optooki_locked_settings() ) ) : ?>
+							<p class="optooki-locked"><?php esc_html_e( 'The server and the site ID are set in wp-config.php: they cannot be changed here.', 'optooki' ); ?></p>
+						<?php endif; ?>
 						<div class="optooki-test">
 							<button type="button" class="button optooki-button-secondary" id="optooki-test" <?php disabled( ! $configured ); ?>>
 								<?php esc_html_e( 'Test the connection', 'optooki' ); ?>
@@ -396,7 +435,7 @@ final class Optooki_Settings {
 						<h2><?php esc_html_e( 'Behavior', 'optooki' ); ?></h2>
 						<?php
 						self::toggle( 'enabled', __( 'Show the banner', 'optooki' ), __( 'Adds the Optooki script at the very top of the <head> on every public page.', 'optooki' ), $settings );
-						self::toggle( 'auto_block_wp_scripts', __( 'Block trackers automatically', 'optooki' ), __( 'Holds Google Analytics, Meta, Hotjar, Clarity, LinkedIn and TikTok scripts, as well as embedded YouTube and Vimeo videos, until the visitor consents.', 'optooki' ), $settings );
+						self::toggle( 'auto_block_wp_scripts', __( 'Block trackers automatically', 'optooki' ), null !== Optooki_Remote::patterns() ? __( 'Holds the scripts and embeds (videos, maps…) of the services declared in your Optooki dashboard until the visitor consents.', 'optooki' ) : __( 'Holds the scripts and embeds of the services declared in your Optooki dashboard until the visitor consents. Until the list is read, common trackers (Google Analytics, Meta, YouTube…) are held.', 'optooki' ), $settings );
 						self::toggle( 'wp_consent_api', __( 'WP Consent API compatibility', 'optooki' ), __( 'Shares the visitor\'s choices with compatible plugins (WooCommerce, Site Kit…). Requires the WP Consent API plugin.', 'optooki' ), $settings );
 						self::toggle( 'exclude_logged_in_admins', __( 'Hide for administrators', 'optooki' ), __( 'The banner is not loaded for logged-in administrators.', 'optooki' ), $settings );
 						?>
@@ -427,7 +466,33 @@ final class Optooki_Settings {
 					</section>
 
 					<section class="optooki-card">
-						<h2><?php esc_html_e( 'Shortcodes', 'optooki' ); ?></h2>
+						<h2><?php esc_html_e( 'Cookie policy page', 'optooki' ); ?></h2>
+						<?php $optooki_policy = Optooki_Pages::policy_page(); ?>
+						<?php if ( $optooki_policy ) : ?>
+							<p class="optooki-help">
+								<?php
+								echo esc_html(
+									'publish' === $optooki_policy->post_status
+										? __( 'Your page lists the cookies of the site, kept up to date from your Optooki dashboard.', 'optooki' )
+										: __( 'The page is ready as a draft: read it, then publish it.', 'optooki' )
+								);
+								?>
+							</p>
+							<p class="optooki-side-actions">
+								<a class="button optooki-button-secondary" href="<?php echo esc_url( (string) get_edit_post_link( $optooki_policy->ID, 'url' ) ); ?>"><?php esc_html_e( 'Edit the page', 'optooki' ); ?></a>
+								<?php if ( 'publish' === $optooki_policy->post_status ) : ?>
+									<a href="<?php echo esc_url( (string) get_permalink( $optooki_policy ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View', 'optooki' ); ?></a>
+								<?php endif; ?>
+							</p>
+						<?php else : ?>
+							<p class="optooki-help"><?php esc_html_e( 'A page with a short text, the "Manage cookies" button and the list of cookies, which follows your Optooki dashboard. Created as a draft.', 'optooki' ); ?></p>
+							<p class="optooki-side-actions"><a class="button optooki-button-secondary" href="<?php echo esc_url( Optooki_Pages::create_url() ); ?>"><?php esc_html_e( 'Create the page', 'optooki' ); ?></a></p>
+						<?php endif; ?>
+					</section>
+
+					<section class="optooki-card">
+						<h2><?php esc_html_e( 'Blocks and shortcodes', 'optooki' ); ?></h2>
+						<p class="optooki-help"><?php esc_html_e( 'In the block editor and in Elementor, look for "Manage cookies button" and "Cookie list". Elsewhere:', 'optooki' ); ?></p>
 						<dl class="optooki-shortcodes">
 							<dt><code>[optooki_preferences]</code></dt>
 							<dd><?php esc_html_e( '"Manage cookies" button (label and class attributes).', 'optooki' ); ?></dd>

@@ -4,7 +4,7 @@ Tags: cookie consent, gdpr, cookie banner, consent mode, privacy
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,9 +26,25 @@ The plugin is free and complete: it has no premium version and no locked feature
 
 = Tracker blocking =
 
-* Common WordPress trackers are held until consent: Google Analytics (gtag), Meta Pixel, Hotjar, Microsoft Clarity, LinkedIn Insight and TikTok Pixel.
-* Embedded YouTube and Vimeo videos are replaced by a placeholder until the visitor accepts the matching category.
+* The scripts and embeds (videos, maps, forms…) of the services you declare in the Optooki dashboard are held until the visitor accepts their category. The plugin reads that list from your published configuration, twice a day and whenever you save the settings.
+* Until the list has been read, common trackers are held: Google Analytics (gtag), Meta Pixel, Hotjar, Microsoft Clarity, LinkedIn Insight and TikTok Pixel, and embedded YouTube and Vimeo videos.
 * Add your own scripts with the `optooki_blocked_scripts` filter.
+
+= Works with your other plugins =
+
+* Caching and optimization plugins: the banner is excluded automatically from delay, deferral and combination in WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer, W3 Total Cache and Cloudflare Rocket Loader. For other optimizers, the settings page says what to exclude.
+* Tracking plugins (Site Kit, PixelYourSite, GTM4WP, MonsterInsights, WooCommerce, Jetpack, HubSpot…): the settings page checks that their service is declared in your dashboard, and that WP Consent API is installed when they need it.
+* Another cookie banner plugin still active (Complianz, CookieYes, Cookiebot…) is flagged, since visitors would be asked twice.
+
+= State of the installation =
+
+A card at the top of Settings > Optooki lists what works and what needs attention, with a button to fix each point: banner turned off or not published, trackers not held, cookies found by the last scan and not declared, optimizer settings, WP Consent API. The same checks appear in Tools > Site Health.
+
+= Blocks and page builders =
+
+* Gutenberg blocks "Manage cookies button" and "Cookie list", with a preview of your declared services in the editor.
+* The same two widgets in Elementor.
+* The banner does not open in the preview of Elementor, Divi, Beaver Builder, Bricks, Oxygen, Breakdance, WPBakery and the Customizer, so it never gets in the way while you edit.
 
 = Integrations =
 
@@ -40,7 +56,22 @@ The plugin is free and complete: it has no premium version and no locked feature
 
 Each choice is recorded on your Optooki server with its date, the categories accepted or refused and the banner version. Records can be searched and exported as CSV from the dashboard, to prove consent during an audit. The server only accepts records sent from the domain declared for the site in the dashboard, or one of its subdomains, so another website reusing your script cannot inflate your statistics.
 
+Once WordPress is connected to Optooki, the "Consent records" tab of Settings > Optooki shows them too, read-only and without IP addresses, with filters by choice, date and consent ID. They stay on the Optooki server, where they are sealed: nothing can be changed or deleted from WordPress.
+
+= Cookie policy page =
+
+* One click creates a draft "Cookie policy" page with a short text, the "Manage cookies" button and the list of cookies, kept up to date from your dashboard.
+* On any page or post, the "Cookie banner" box keeps the banner closed on that page (for a legal notice, for example). Trackers stay blocked and the button to reopen the choices stays.
+
+= Agencies and networks =
+
+* WP-CLI: `wp optooki status`, `wp optooki setup <site-id>`, `wp optooki enable`, `wp optooki disable`, `wp optooki set <setting> <on|off>` and `wp optooki refresh`.
+* Settings can be fixed in wp-config.php: `OPTOOKI_SITE_ID` (a site ID, or an array keyed by blog ID or domain for a network), `OPTOOKI_ENABLED`, `OPTOOKI_AUTO_BLOCK`, `OPTOOKI_WP_CONSENT_API` and `OPTOOKI_HIDE_FOR_ADMINS`. They then show as locked on the settings page.
+* On a multisite network, Network Admin > Settings > Optooki shows the state of the banner on every site.
+
 = Shortcodes =
+
+For themes and builders without blocks:
 
 * `[optooki_preferences]`: a "Manage cookies" button (attributes `label` and `class`).
 * `[optooki_cookie_list]`: the table of cookies by category, for your cookie policy.
@@ -56,7 +87,9 @@ Once configured, the following requests go to the server URL you entered, and to
 * **Consent records.** When a visitor accepts, rejects or changes their choices, the banner sends a record to `https://YOUR-SERVER/v1/consents`: a random consent identifier, the categories accepted or refused, the banner version and language, the page address, whether the browser sent a Global Privacy Control signal, and the user agent. The server stores a truncated IP address (last byte of IPv4 removed, last 80 bits of IPv6 removed), never the full address.
 * **Connection test.** When an administrator clicks "Test the connection" on the settings page, WordPress requests `https://YOUR-SERVER/v1/public/sites/YOUR-SITE-ID/config`. No visitor data is sent.
 * **Connect to Optooki.** When an administrator clicks "Connect to Optooki", their browser opens `https://YOUR-SERVER/v1/connect/start` with the address of the settings page, a random one-time value and the domain of the site. After they sign in and pick the site, WordPress exchanges the one-time code it receives for the site ID and a read-only access key, by a request to `https://YOUR-SERVER/v1/connect/exchange`. No visitor data is sent.
-* **Summary.** Once connected, the "Optooki: cookie consent" widget of the admin dashboard requests `https://YOUR-SERVER/v1/connect/summary` with that read-only key, at most once every 15 minutes, to show the consents of the last 30 days and the last scan. "Disconnect" calls `https://YOUR-SERVER/v1/connect/revoke` and forgets the key. No visitor data is sent.
+* **Published configuration.** Twice a day, when the settings are saved and when an administrator clicks "Update now", WordPress requests `https://YOUR-SERVER/v1/public/sites/YOUR-SITE-ID/config` to read the list of services declared in the dashboard, so that their scripts are held until consent. No visitor data is sent.
+* **Summary.** Once connected, the "Optooki: cookie consent" widget of the admin dashboard and the state card of the settings page request `https://YOUR-SERVER/v1/connect/summary` with that read-only key, at most once every 15 minutes, to show the consents of the last 30 days and the last scan. "Disconnect" calls `https://YOUR-SERVER/v1/connect/revoke` and forgets the key. No visitor data is sent.
+* **Consent records.** When an administrator opens the "Consent records" tab, WordPress requests `https://YOUR-SERVER/v1/connect/journal` with the same read-only key and the filters chosen. The server returns the records of the site without IP address or user agent; WordPress displays them and stores nothing.
 
 The plugin itself sets no cookie, includes no tracking and contacts no other service. The banner stores the visitor's choice in a first-party cookie named `cm_consent`.
 
@@ -98,11 +131,11 @@ You receive an email at 80 % and 100 % of the monthly quota, and the banner keep
 
 = How do I add a "Manage cookies" link? =
 
-Use the `[optooki_preferences]` shortcode (attributes `label` and `class`), or add a custom link pointing to `#optooki` in a menu.
+Use the "Manage cookies button" block (or Elementor widget), the `[optooki_preferences]` shortcode (attributes `label` and `class`), or add a custom link pointing to `#optooki` in a menu.
 
 = How do I show the list of cookies in my cookie policy? =
 
-Insert the `[optooki_cookie_list]` shortcode. The table is built from the services declared in the dashboard.
+Click "Create the page" in Settings > Optooki for a ready-made draft, or insert the "Cookie list" block (or the `[optooki_cookie_list]` shortcode) in your own page. The table is built from the services declared in the dashboard, in the visitor's language.
 
 = How do I block another script? =
 
@@ -114,11 +147,11 @@ Available categories are `necessary`, `preferences`, `analytics` and `marketing`
 
 = Can I disable the banner on a page? =
 
-Yes, with the `optooki_is_active` filter, which receives and returns a boolean.
+Yes. Tick "Do not open the banner on this page" in the "Cookie banner" box of the page: trackers stay blocked until the visitor answers, and the button to reopen the choices stays. In code, the `optooki_hide_banner` filter does the same, and the `optooki_is_active` filter removes the banner entirely (trackers are then no longer held either).
 
 = I use a caching or optimization plugin (WP Rocket, Autoptimize, LiteSpeed Cache…) =
 
-Exclude the Optooki script (it carries the `data-optooki` attribute) from the "defer", "delay JavaScript execution" and "combine JavaScript files" options. It must stay the first script of the page, loaded synchronously: this is what lets it block trackers before they run.
+WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer, W3 Total Cache and Cloudflare Rocket Loader are handled automatically. For another optimizer, exclude the Optooki script (it carries the `data-optooki` attribute) from the "defer", "delay JavaScript execution" and "combine JavaScript files" options; the state card of the settings page reminds you when one is active. The script must stay the first of the page, loaded synchronously: this is what lets it block trackers before they run.
 
 = Consent records do not appear for my staging site =
 
@@ -132,9 +165,13 @@ Allow your Optooki server in `script-src` (the banner script) and `connect-src` 
 
 Yes. Declare it in wp-config.php, for example `define( 'OPTOOKI_CUSTOM_SERVER', 'https://consent.example.com' );`, then enter the same address in Settings > Optooki. Without this constant, only the official Optooki servers are accepted: the server address chooses the script loaded on every page of your site, so it must be chosen by whoever controls the site files. When the constant is set, only users allowed to add scripts (on a network, the super admins) can change the address.
 
+= Can I read the consent records in WordPress? =
+
+Yes, in the "Consent records" tab of Settings > Optooki, once WordPress is connected. If the connection was made with version 1.1, click "Connect to Optooki" again to allow it. The records stay on the Optooki server; the official export, which serves as proof, is in the dashboard.
+
 = Is the plugin translated? =
 
-The admin screens ship in English and French. The banner itself is translated from the Optooki dashboard, in English, French, German, Spanish and Italian.
+The admin screens are written in English, with French, German, Spanish and Italian translations through translate.wordpress.org. The banner itself is translated from the Optooki dashboard, in the same five languages.
 
 == Screenshots ==
 
@@ -145,6 +182,16 @@ The admin screens ship in English and French. The banner itself is translated fr
 5. In the Optooki dashboard: the record of every consent, searchable and exportable as CSV.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: the scripts and embeds of the services declared in the Optooki dashboard are held until consent, not only a fixed list of common trackers.
+* New: a card at the top of the settings page shows the state of the installation, with a button to fix each point, also in Tools > Site Health.
+* New: "Consent records" tab, read-only, with filters and pages.
+* New: "Manage cookies button" and "Cookie list" blocks, and the same widgets for Elementor.
+* New: one-click cookie policy page, and a box to keep the banner closed on a given page.
+* New: automatic exclusions for WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer, W3 Total Cache and Cloudflare Rocket Loader; checks for tracking plugins and other cookie banners.
+* New: WP-CLI commands, settings that can be fixed in wp-config.php, and a network page on multisite.
+* The banner no longer opens in the preview of page builders.
 
 = 1.1.0 =
 * New: "Connect to Optooki" button. Sign in, pick the site, and the site ID and the server URL are filled in, with nothing to copy and paste.
@@ -164,6 +211,9 @@ The admin screens ship in English and French. The banner itself is translated fr
 
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Holds the services declared in your dashboard, shows the state of the installation, adds blocks, a cookie policy page and the consent records in WordPress.
 
 = 1.1.0 =
 Connect WordPress to Optooki in one click, and follow your consents from the admin dashboard.

@@ -2,45 +2,803 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Optooki 1.0.0\n"
+"Project-Id-Version: Optooki 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/optooki\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T23:48:39+00:00\n"
+"POT-Creation-Date: 2026-12-01T15:47:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: optooki\n"
 
 #. Plugin Name of the plugin
 #. Author of the plugin
-#: optooki.php:3
-#: optooki.php:9
+#: optooki.php
+#: includes/class-optooki-blocks.php:143
+#: includes/class-optooki-network.php:36
+#: includes/class-optooki-network.php:37
 #: includes/class-optooki-settings.php:37
 #: includes/class-optooki-settings.php:38
-#: includes/class-optooki-settings.php:294
+#: includes/class-optooki-settings.php:310
 msgid "Optooki"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: optooki.php:4
+#: optooki.php
 msgid "https://optooki.com/wordpress"
 msgstr ""
 
 #. Description of the plugin
-#: optooki.php:5
+#: optooki.php
 msgid "GDPR cookie consent banner: blocks trackers until consent, Google Consent Mode v2, consent records and a preference center. Connects to your Optooki server."
 msgstr ""
 
 #. Author URI of the plugin
-#: optooki.php:10
+#: optooki.php
 msgid "https://optooki.com"
 msgstr ""
 
+#: includes/class-optooki-blocks.php:37
+msgid "Necessary"
+msgstr ""
+
+#: includes/class-optooki-blocks.php:38
+msgid "Preferences"
+msgstr ""
+
+#: includes/class-optooki-blocks.php:39
+msgid "Analytics"
+msgstr ""
+
+#: includes/class-optooki-blocks.php:40
+msgid "Marketing"
+msgstr ""
+
+#: includes/class-optooki-blocks.php:99
+#: includes/class-optooki-shortcodes.php:33
+#: includes/elementor/class-optooki-elementor-widgets.php:54
+#: assets/blocks.js:49
+msgid "Manage cookies"
+msgstr ""
+
+#: includes/class-optooki-blocks.php:123
+#: includes/elementor/class-optooki-elementor-widgets.php:146
+#: includes/elementor/class-optooki-elementor-widgets.php:168
+#: assets/blocks.js:65
+#: assets/blocks.js:102
+msgid "Cookie list"
+msgstr ""
+
+#: includes/class-optooki-blocks.php:125
+#: assets/blocks.js:94
+msgid "Declare your services in the Optooki dashboard: they show up here."
+msgstr ""
+
+#: includes/class-optooki-cli.php:48
+msgid "Some points need your attention."
+msgstr ""
+
+#: includes/class-optooki-cli.php:72
+msgid "The site ID is set in wp-config.php (OPTOOKI_SITE_ID)."
+msgstr ""
+
+#: includes/class-optooki-cli.php:76
+#: includes/class-optooki-settings.php:135
+msgid "The site ID must be 4 to 64 characters long (letters, digits, - and _)."
+msgstr ""
+
+#: includes/class-optooki-cli.php:84
+msgid "Only an official Optooki server, or the one declared in OPTOOKI_CUSTOM_SERVER, can be used."
+msgstr ""
+
+#: includes/class-optooki-cli.php:94
+msgid "The banner is not published yet: publish it from the Optooki dashboard."
+msgstr ""
+
+#: includes/class-optooki-cli.php:96
+#: includes/class-optooki-cli.php:165
+msgid "The Optooki server could not be reached."
+msgstr ""
+
+#. translators: %s: banner script address.
+#: includes/class-optooki-cli.php:98
+#, php-format
+msgid "Banner set up: %s"
+msgstr ""
+
+#: includes/class-optooki-cli.php:108
+#: includes/class-optooki-health.php:116
+msgid "The banner is turned on."
+msgstr ""
+
+#: includes/class-optooki-cli.php:118
+msgid "The banner is turned off."
+msgstr ""
+
+#: includes/class-optooki-cli.php:147
+msgid "Usage: wp optooki set <auto-block|consent-api|hide-for-admins> <on|off>"
+msgstr ""
+
+#: includes/class-optooki-cli.php:150
+msgid "Setting saved."
+msgstr ""
+
+#: includes/class-optooki-cli.php:162
+msgid "The banner is not set up."
+msgstr ""
+
+#: includes/class-optooki-cli.php:165
+msgid "The banner is not published yet."
+msgstr ""
+
+#. translators: %d: number of services.
+#: includes/class-optooki-cli.php:169
+#, php-format
+msgid "%d service read."
+msgid_plural "%d services read."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-optooki-cli.php:180
+msgid "This setting is set in wp-config.php."
+msgstr ""
+
+#: includes/class-optooki-connect.php:95
+#: includes/class-optooki-connect.php:209
+#: includes/class-optooki-settings.php:201
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/class-optooki-connect.php:237
+msgid "Connected to Optooki. The site ID is filled in and the dashboard widget is ready."
+msgstr ""
+
+#: includes/class-optooki-connect.php:239
+msgid "Disconnected. The banner keeps working with the same site ID."
+msgstr ""
+
+#: includes/class-optooki-connect.php:241
+msgid "Connection cancelled."
+msgstr ""
+
+#: includes/class-optooki-connect.php:243
+#: includes/class-optooki-journal.php:148
+msgid "The Optooki server could not be reached. Try again in a moment."
+msgstr ""
+
+#: includes/class-optooki-connect.php:246
+msgid "The connection link has expired or was already used. Click \"Connect to Optooki\" again."
+msgstr ""
+
+#: includes/class-optooki-connect.php:306
+msgid "Optooki: cookie consent"
+msgstr ""
+
+#: includes/class-optooki-connect.php:356
+msgid "Connect your Optooki account to set up the banner in one click and follow your consents here."
+msgstr ""
+
+#: includes/class-optooki-connect.php:357
+msgid "Connect your Optooki account to follow your consents and the last scan here."
+msgstr ""
+
+#: includes/class-optooki-connect.php:361
+#: includes/class-optooki-health.php:63
+#: includes/class-optooki-health.php:178
+#: includes/class-optooki-health.php:329
+#: includes/class-optooki-journal.php:139
+#: includes/class-optooki-settings.php:404
+#: includes/class-optooki-settings.php:453
+msgid "Connect to Optooki"
+msgstr ""
+
+#: includes/class-optooki-connect.php:370
+msgid "The Optooki server could not be reached. The figures will come back on their own."
+msgstr ""
+
+#: includes/class-optooki-connect.php:386
+msgid "Banner published"
+msgstr ""
+
+#: includes/class-optooki-connect.php:388
+#: includes/class-optooki-network.php:73
+msgid "Not published yet"
+msgstr ""
+
+#: includes/class-optooki-connect.php:395
+msgid "accept all"
+msgstr ""
+
+#: includes/class-optooki-connect.php:399
+msgid "consents in 30 days"
+msgstr ""
+
+#: includes/class-optooki-connect.php:405
+msgid "Accept all"
+msgstr ""
+
+#: includes/class-optooki-connect.php:405
+msgid "Other choices"
+msgstr ""
+
+#. translators: 1: date of the last scan, 2: number of problems, 3: number of warnings.
+#: includes/class-optooki-connect.php:413
+#, php-format
+msgid "Last scan on %1$s. Problems: %2$d, warnings: %3$d."
+msgstr ""
+
+#: includes/class-optooki-connect.php:420
+msgid "No scan yet: run one from the Optooki dashboard to check your cookies."
+msgstr ""
+
+#: includes/class-optooki-connect.php:424
+#: includes/class-optooki-health.php:289
+msgid "Run a scan"
+msgstr ""
+
+#. translators: %d: number of points to check.
+#: includes/class-optooki-connect.php:435
+#, php-format
+msgid "%d point to check in the installation"
+msgid_plural "%d points to check in the installation"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-optooki-connect.php:445
+#: includes/class-optooki-health.php:218
+#: includes/class-optooki-settings.php:397
+msgid "Open the Optooki dashboard"
+msgstr ""
+
+#: includes/class-optooki-connect.php:447
+#: includes/class-optooki-network.php:149
 #: includes/class-optooki-settings.php:54
+#: includes/class-optooki-settings.php:359
 msgid "Settings"
+msgstr ""
+
+#: includes/class-optooki-health.php:81
+msgid "You are not allowed to change these settings."
+msgstr ""
+
+#: includes/class-optooki-health.php:118
+msgid "Trackers added by WordPress are now held until consent."
+msgstr ""
+
+#: includes/class-optooki-health.php:120
+msgid "The visitor's choices are now shared with your plugins."
+msgstr ""
+
+#: includes/class-optooki-health.php:122
+msgid "Settings read again from Optooki."
+msgstr ""
+
+#: includes/class-optooki-health.php:176
+msgid "The banner is not set up"
+msgstr ""
+
+#: includes/class-optooki-health.php:177
+msgid "Connect your Optooki account, or enter the server address and the site ID by hand."
+msgstr ""
+
+#: includes/class-optooki-health.php:193
+msgid "The banner is turned off"
+msgstr ""
+
+#: includes/class-optooki-health.php:194
+msgid "Visitors see no banner and trackers are not held: no consent is asked."
+msgstr ""
+
+#: includes/class-optooki-health.php:195
+msgid "Turn the banner on"
+msgstr ""
+
+#: includes/class-optooki-health.php:205
+msgid "The banner is not published yet"
+msgstr ""
+
+#: includes/class-optooki-health.php:206
+msgid "Nothing shows on the site until you publish the configuration from the Optooki dashboard."
+msgstr ""
+
+#: includes/class-optooki-health.php:208
+msgid "Publish in Optooki"
+msgstr ""
+
+#: includes/class-optooki-health.php:209
+#: includes/class-optooki-health.php:228
+msgid "Check again"
+msgstr ""
+
+#: includes/class-optooki-health.php:216
+msgid "The site is suspended in Optooki"
+msgstr ""
+
+#: includes/class-optooki-health.php:217
+msgid "The banner is no longer served. Check the subscription in the Optooki dashboard."
+msgstr ""
+
+#: includes/class-optooki-health.php:224
+msgid "The Optooki server could not be reached"
+msgstr ""
+
+#: includes/class-optooki-health.php:224
+msgid "The list of services has not been read yet"
+msgstr ""
+
+#: includes/class-optooki-health.php:226
+msgid "The services read last time are still used to hold the trackers."
+msgstr ""
+
+#: includes/class-optooki-health.php:227
+msgid "Until then, a built-in list of common trackers is held."
+msgstr ""
+
+#. translators: %d: number of services declared in the Optooki dashboard.
+#: includes/class-optooki-health.php:237
+#, php-format
+msgid "%d service read from your Optooki dashboard"
+msgid_plural "%d services read from your Optooki dashboard"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: time since the last update, for example "2 hours".
+#: includes/class-optooki-health.php:242
+#, php-format
+msgid "Their scripts and embeds wait for consent. Updated %s ago."
+msgstr ""
+
+#: includes/class-optooki-health.php:245
+msgid "Update now"
+msgstr ""
+
+#: includes/class-optooki-health.php:254
+msgid "Trackers added by WordPress are not held"
+msgstr ""
+
+#: includes/class-optooki-health.php:255
+msgid "Scripts and embeds of your plugins and theme load before the visitor answers."
+msgstr ""
+
+#: includes/class-optooki-health.php:256
+msgid "Hold them"
+msgstr ""
+
+#: includes/class-optooki-health.php:263
+msgid "Automatic blocking is off in the banner"
+msgstr ""
+
+#: includes/class-optooki-health.php:264
+msgid "Trackers added outside WordPress (by Google Tag Manager, for example) load before consent."
+msgstr ""
+
+#: includes/class-optooki-health.php:265
+msgid "Change it in Optooki"
+msgstr ""
+
+#: includes/class-optooki-health.php:274
+msgid "Connect again to read the consent records here"
+msgstr ""
+
+#: includes/class-optooki-health.php:275
+msgid "This connection was made before the records could be read from WordPress. They stay available in the Optooki dashboard."
+msgstr ""
+
+#: includes/class-optooki-health.php:276
+#: includes/class-optooki-journal.php:144
+msgid "Connect again"
+msgstr ""
+
+#: includes/class-optooki-health.php:287
+msgid "Your site has never been scanned"
+msgstr ""
+
+#: includes/class-optooki-health.php:288
+msgid "A scan lists the cookies your pages really set, and shows those you have not declared."
+msgstr ""
+
+#. translators: %d: number of cookies found by the scan and not declared.
+#: includes/class-optooki-health.php:298
+#, php-format
+msgid "%d cookie found on your site is not declared"
+msgid_plural "%d cookies found on your site are not declared"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-optooki-health.php:301
+msgid "Add them to a service so that they are listed in the banner and held until consent."
+msgstr ""
+
+#: includes/class-optooki-health.php:303
+msgid "Declare them"
+msgstr ""
+
+#: includes/class-optooki-health.php:304
+msgid "See the scan"
+msgstr ""
+
+#: includes/class-optooki-health.php:312
+msgid "Every cookie found by the last scan is declared"
+msgstr ""
+
+#. translators: %s: date of the last scan.
+#: includes/class-optooki-health.php:316
+#, php-format
+msgid "Last scan on %s."
+msgstr ""
+
+#: includes/class-optooki-health.php:320
+msgid "Run a new scan"
+msgstr ""
+
+#: includes/class-optooki-health.php:327
+msgid "Connect your account to see the last scan here"
+msgstr ""
+
+#: includes/class-optooki-health.php:328
+msgid "The plugin then also shows the consents of the last 30 days on the WordPress dashboard."
+msgstr ""
+
+#. translators: %s: name of another cookie banner plugin.
+#: includes/class-optooki-health.php:341
+#, php-format
+msgid "Another cookie banner is active: %s"
+msgstr ""
+
+#: includes/class-optooki-health.php:344
+msgid "Visitors would be asked twice, and each banner would block the scripts of the other. Turn it off."
+msgstr ""
+
+#: includes/class-optooki-health.php:345
+#: includes/class-optooki-health.php:415
+msgid "Go to the plugins"
+msgstr ""
+
+#. translators: %s: name of a plugin that adds trackers.
+#: includes/class-optooki-health.php:368
+#, php-format
+msgid "%s: its service is declared"
+msgstr ""
+
+#. translators: %s: name of a plugin that adds trackers.
+#: includes/class-optooki-health.php:377
+#, php-format
+msgid "%s is active, but its service is not declared"
+msgstr ""
+
+#: includes/class-optooki-health.php:380
+msgid "Add it in the Optooki dashboard so that its cookies are listed in the banner and its scripts wait for consent."
+msgstr ""
+
+#: includes/class-optooki-health.php:381
+msgid "Add the service"
+msgstr ""
+
+#. translators: %s: name of an optimization plugin.
+#: includes/class-optooki-health.php:396
+#, php-format
+msgid "%s: exclusions set automatically"
+msgstr ""
+
+#: includes/class-optooki-health.php:399
+msgid "It leaves the banner and the held scripts alone."
+msgstr ""
+
+#. translators: %s: name of an optimization plugin.
+#: includes/class-optooki-health.php:406
+#, php-format
+msgid "%s may delay or combine the banner"
+msgstr ""
+
+#. translators: 1: attribute of the banner script, 2: attribute of the held scripts.
+#: includes/class-optooki-health.php:411
+#, php-format
+msgid "In its settings, exclude the scripts containing %1$s and %2$s from delay, deferral and combination."
+msgstr ""
+
+#: includes/class-optooki-health.php:428
+msgid "your plugins"
+msgstr ""
+
+#: includes/class-optooki-health.php:434
+msgid "The WP Consent API plugin is missing"
+msgstr ""
+
+#. translators: %s: names of plugins, for example "WooCommerce, Site Kit by Google".
+#: includes/class-optooki-health.php:437
+#, php-format
+msgid "Without it, %s cannot know what the visitor accepted, and may set their cookies anyway."
+msgstr ""
+
+#: includes/class-optooki-health.php:442
+msgid "Activate WP Consent API"
+msgstr ""
+
+#: includes/class-optooki-health.php:443
+msgid "Install WP Consent API"
+msgstr ""
+
+#: includes/class-optooki-health.php:450
+msgid "Choices are not shared with your plugins yet"
+msgstr ""
+
+#. translators: %s: names of plugins, for example "WooCommerce, Site Kit by Google".
+#: includes/class-optooki-health.php:453
+#, php-format
+msgid "Turn on the WP Consent API compatibility so that %s follow the visitor's answer."
+msgstr ""
+
+#: includes/class-optooki-health.php:456
+msgid "Turn it on"
+msgstr ""
+
+#: includes/class-optooki-health.php:462
+msgid "Choices are shared with your plugins (WP Consent API)"
+msgstr ""
+
+#. translators: %s: names of plugins, for example "WooCommerce, Site Kit by Google".
+#: includes/class-optooki-health.php:466
+#, php-format
+msgid "%s follow the visitor's answer."
+msgstr ""
+
+#: includes/class-optooki-health.php:479
+msgid "The banner is hidden while you are logged in"
+msgstr ""
+
+#: includes/class-optooki-health.php:480
+msgid "To see it as your visitors do, open the site in a private window."
+msgstr ""
+
+#: includes/class-optooki-health.php:523
+msgid "State of your installation"
+msgstr ""
+
+#: includes/class-optooki-health.php:525
+msgid "Everything is in order"
+msgstr ""
+
+#. translators: %d: number of points to check.
+#: includes/class-optooki-health.php:532
+#, php-format
+msgid "%d point to check"
+msgid_plural "%d points to check"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-optooki-health.php:574
+msgid "To fix:"
+msgstr ""
+
+#: includes/class-optooki-health.php:576
+msgid "To check:"
+msgstr ""
+
+#: includes/class-optooki-health.php:578
+msgid "Note:"
+msgstr ""
+
+#: includes/class-optooki-health.php:580
+msgid "OK:"
+msgstr ""
+
+#: includes/class-optooki-health.php:610
+msgid "Optooki cookie banner"
+msgstr ""
+
+#: includes/class-optooki-health.php:634
+msgid "Some points of the cookie banner need your attention:"
+msgstr ""
+
+#: includes/class-optooki-health.php:635
+msgid "The banner is set up, published, and holds the trackers until consent."
+msgstr ""
+
+#: includes/class-optooki-health.php:638
+msgid "The cookie banner needs your attention"
+msgstr ""
+
+#: includes/class-optooki-health.php:639
+msgid "The cookie banner works"
+msgstr ""
+
+#: includes/class-optooki-health.php:642
+msgid "Privacy"
+msgstr ""
+
+#: includes/class-optooki-health.php:646
+msgid "See the details in Optooki"
+msgstr ""
+
+#: includes/class-optooki-journal.php:108
+msgid "Accepted all"
+msgstr ""
+
+#: includes/class-optooki-journal.php:110
+msgid "Refused all"
+msgstr ""
+
+#: includes/class-optooki-journal.php:112
+msgid "Chose"
+msgstr ""
+
+#: includes/class-optooki-journal.php:114
+msgid "Closed"
+msgstr ""
+
+#: includes/class-optooki-journal.php:129
+#: includes/class-optooki-settings.php:360
+msgid "Consent records"
+msgstr ""
+
+#: includes/class-optooki-journal.php:131
+msgid "Official export in Optooki"
+msgstr ""
+
+#: includes/class-optooki-journal.php:134
+msgid "Each choice of a visitor, read from the Optooki server where it is kept and sealed. Read-only: nothing can be changed or deleted here. Without IP addresses; the full export, which serves as proof, is in the Optooki dashboard."
+msgstr ""
+
+#: includes/class-optooki-journal.php:138
+msgid "Connect your Optooki account to read the records here."
+msgstr ""
+
+#: includes/class-optooki-journal.php:143
+msgid "This connection was made before the records could be read from WordPress: it only gives the statistics. Connect again to allow it."
+msgstr ""
+
+#: includes/class-optooki-journal.php:162
+#: includes/class-optooki-journal.php:209
+msgid "Consent ID"
+msgstr ""
+
+#: includes/class-optooki-journal.php:166
+#: includes/class-optooki-journal.php:205
+msgid "Choice"
+msgstr ""
+
+#: includes/class-optooki-journal.php:168
+msgid "All"
+msgstr ""
+
+#: includes/class-optooki-journal.php:175
+msgid "From"
+msgstr ""
+
+#: includes/class-optooki-journal.php:179
+msgid "To"
+msgstr ""
+
+#: includes/class-optooki-journal.php:182
+msgid "Filter"
+msgstr ""
+
+#. translators: %s: number of consent records.
+#: includes/class-optooki-journal.php:190
+#, php-format
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-optooki-journal.php:198
+msgid "No record matches these filters."
+msgstr ""
+
+#: includes/class-optooki-journal.php:204
+msgid "Date"
+msgstr ""
+
+#: includes/class-optooki-journal.php:210
+msgid "Page"
+msgstr ""
+
+#: includes/class-optooki-journal.php:230
+msgid "Yes"
+msgstr ""
+
+#: includes/class-optooki-journal.php:230
+msgid "No"
+msgstr ""
+
+#: includes/class-optooki-journal.php:249
+msgid "Previous"
+msgstr ""
+
+#: includes/class-optooki-journal.php:250
+msgid "Next"
+msgstr ""
+
+#: includes/class-optooki-network.php:60
+msgid "Not set up"
+msgstr ""
+
+#: includes/class-optooki-network.php:66
+#: includes/class-optooki-settings.php:317
+msgid "Banner disabled"
+msgstr ""
+
+#: includes/class-optooki-network.php:79
+msgid "Suspended in Optooki"
+msgstr ""
+
+#: includes/class-optooki-network.php:84
+#: includes/class-optooki-settings.php:315
+msgid "Banner active"
+msgstr ""
+
+#: includes/class-optooki-network.php:111
+msgid "Optooki on the network"
+msgstr ""
+
+#: includes/class-optooki-network.php:112
+msgid "State of the cookie banner on each site."
+msgstr ""
+
+#: includes/class-optooki-network.php:121
+msgid "Site"
+msgstr ""
+
+#: includes/class-optooki-network.php:122
+#: includes/class-optooki-settings.php:418
+msgid "Site ID"
+msgstr ""
+
+#: includes/class-optooki-network.php:123
+msgid "Banner"
+msgstr ""
+
+#: includes/class-optooki-network.php:124
+msgid "Actions"
+msgstr ""
+
+#: includes/class-optooki-network.php:134
+msgid "Plugin not active"
+msgstr ""
+
+#. translators: 1: WP-CLI command, 2: constant name.
+#: includes/class-optooki-network.php:159
+#, php-format
+msgid "To set up many sites at once, use %1$s, or set the site IDs in wp-config.php with %2$s."
+msgstr ""
+
+#: includes/class-optooki-pages.php:58
+msgid "Cookie banner"
+msgstr ""
+
+#: includes/class-optooki-pages.php:72
+msgid "Do not open the banner on this page"
+msgstr ""
+
+#: includes/class-optooki-pages.php:75
+msgid "For a legal notice or a cookie policy page. Trackers stay blocked until the visitor answers, and the small button to reopen the choices stays."
+msgstr ""
+
+#: includes/class-optooki-pages.php:137
+msgid "This page lists the cookies and similar technologies this site uses, what they are for and how long they are kept."
+msgstr ""
+
+#: includes/class-optooki-pages.php:138
+msgid "Cookies that are needed for the site to work are set without asking. The others (audience measurement, advertising, embedded content) are only set once you have agreed. You can change your choices at any time with the button below."
+msgstr ""
+
+#: includes/class-optooki-pages.php:144
+msgid "Change my cookie choices"
+msgstr ""
+
+#: includes/class-optooki-pages.php:145
+msgid "Cookies used on this site"
+msgstr ""
+
+#: includes/class-optooki-pages.php:155
+msgid "You are not allowed to create pages."
+msgstr ""
+
+#: includes/class-optooki-pages.php:167
+msgid "Cookie policy"
 msgstr ""
 
 #: includes/class-optooki-settings.php:80
@@ -63,176 +821,6 @@ msgstr ""
 msgid "The server URL must start with https://."
 msgstr ""
 
-#: includes/class-optooki-settings.php:115
-msgid "The site ID must be 4 to 64 characters long (letters, digits, - and _)."
-msgstr ""
-
-#: includes/class-optooki-settings.php:176
-msgid "Testing…"
-msgstr ""
-
-#: includes/class-optooki-settings.php:177
-msgid "Copied!"
-msgstr ""
-
-#: includes/class-optooki-settings.php:178
-msgid "Unexpected error."
-msgstr ""
-
-#: includes/class-optooki-settings.php:190
-msgid "You are not allowed to do this."
-msgstr ""
-
-#: includes/class-optooki-settings.php:195
-msgid "Fill in and save the server URL and the site ID first."
-msgstr ""
-
-#. translators: %s: network error message.
-#: includes/class-optooki-settings.php:213
-#, php-format
-msgid "Cannot connect: %s"
-msgstr ""
-
-#: includes/class-optooki-settings.php:220
-msgid "Site not found or not published. Check the site ID and publish the banner from your Optooki dashboard."
-msgstr ""
-
-#. translators: %d: HTTP status code.
-#: includes/class-optooki-settings.php:226
-#, php-format
-msgid "The server answered with HTTP status %d."
-msgstr ""
-
-#: includes/class-optooki-settings.php:233
-msgid "Unexpected answer: this is not an Optooki configuration."
-msgstr ""
-
-#: includes/class-optooki-settings.php:237
-msgid "Connected, but the banner is suspended: the plan of your Optooki account must be settled (Billing page of the dashboard). Until then, no banner is shown and trackers stay blocked."
-msgstr ""
-
-#. translators: 1: publication number, 2: banner layout (box, bar, island, modal or panel).
-#: includes/class-optooki-settings.php:245
-#, php-format
-msgid "Connected! Publication #%1$s, layout \"%2$s\"."
-msgstr ""
-
-#: includes/class-optooki-settings.php:295
-msgid "Cookie consent banner and consent records."
-msgstr ""
-
-#: includes/class-optooki-settings.php:299
-msgid "Banner active"
-msgstr ""
-
-#: includes/class-optooki-settings.php:301
-msgid "Banner disabled"
-msgstr ""
-
-#: includes/class-optooki-settings.php:303
-msgid "Not configured"
-msgstr ""
-
-#: includes/class-optooki-settings.php:318
-msgid "Connection"
-msgstr ""
-
-#: includes/class-optooki-settings.php:319
-msgid "You will find these values in your Optooki dashboard, in the \"Installation\" tab of the site."
-msgstr ""
-
-#: includes/class-optooki-settings.php:322
-msgid "Server URL"
-msgstr ""
-
-#: includes/class-optooki-settings.php:327
-msgid "Site ID"
-msgstr ""
-
-#: includes/class-optooki-settings.php:333
-msgid "Test the connection"
-msgstr ""
-
-#: includes/class-optooki-settings.php:340
-msgid "Behavior"
-msgstr ""
-
-#: includes/class-optooki-settings.php:342
-msgid "Show the banner"
-msgstr ""
-
-#: includes/class-optooki-settings.php:342
-msgid "Adds the Optooki script at the very top of the <head> on every public page."
-msgstr ""
-
-#: includes/class-optooki-settings.php:343
-msgid "Block trackers automatically"
-msgstr ""
-
-#: includes/class-optooki-settings.php:343
-msgid "Holds Google Analytics, Meta, Hotjar, Clarity, LinkedIn and TikTok scripts, as well as embedded YouTube and Vimeo videos, until the visitor consents."
-msgstr ""
-
-#: includes/class-optooki-settings.php:344
-msgid "WP Consent API compatibility"
-msgstr ""
-
-#: includes/class-optooki-settings.php:344
-msgid "Shares the visitor's choices with compatible plugins (WooCommerce, Site Kit…). Requires the WP Consent API plugin."
-msgstr ""
-
-#: includes/class-optooki-settings.php:345
-msgid "Hide for administrators"
-msgstr ""
-
-#: includes/class-optooki-settings.php:345
-msgid "The banner is not loaded for logged-in administrators."
-msgstr ""
-
-#: includes/class-optooki-settings.php:350
-msgid "Save settings"
-msgstr ""
-
-#: includes/class-optooki-settings.php:356
-msgid "Set up in 3 steps"
-msgstr ""
-
-#: includes/class-optooki-settings.php:359
-msgid "Publish"
-msgstr ""
-
-#: includes/class-optooki-settings.php:365
-msgid "Banner script"
-msgstr ""
-
-#: includes/class-optooki-settings.php:368
-msgid "Copy"
-msgstr ""
-
-#: includes/class-optooki-settings.php:370
-msgid "Loaded automatically at the top of every page: there is nothing to paste into your theme."
-msgstr ""
-
-#: includes/class-optooki-settings.php:374
-msgid "Shortcodes"
-msgstr ""
-
-#: includes/class-optooki-settings.php:377
-msgid "\"Manage cookies\" button (label and class attributes)."
-msgstr ""
-
-#: includes/class-optooki-settings.php:379
-msgid "Table of cookies by category, for your cookie policy."
-msgstr ""
-
-#: includes/class-optooki-settings.php:381
-msgid "Use this custom link in a menu to open the preferences."
-msgstr ""
-
-#: includes/class-optooki-shortcodes.php:33
-msgid "Manage cookies"
-msgstr ""
-
 #. translators: %s: address of the official Optooki server.
 #: includes/class-optooki-settings.php:115
 #, php-format
@@ -243,124 +831,350 @@ msgstr ""
 msgid "Only a user allowed to add scripts (unfiltered_html) can change the server URL."
 msgstr ""
 
+#: includes/class-optooki-settings.php:187
+msgid "Testing…"
+msgstr ""
+
+#: includes/class-optooki-settings.php:188
+msgid "Copied!"
+msgstr ""
+
+#: includes/class-optooki-settings.php:189
+msgid "Unexpected error."
+msgstr ""
+
+#: includes/class-optooki-settings.php:206
+msgid "Fill in and save the server URL and the site ID first."
+msgstr ""
+
+#. translators: %s: network error message.
+#: includes/class-optooki-settings.php:225
+#, php-format
+msgid "Cannot connect: %s"
+msgstr ""
+
+#: includes/class-optooki-settings.php:232
+msgid "Site not found or not published. Check the site ID and publish the banner from your Optooki dashboard."
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/class-optooki-settings.php:238
+#, php-format
+msgid "The server answered with HTTP status %d."
+msgstr ""
+
+#: includes/class-optooki-settings.php:245
+msgid "Unexpected answer: this is not an Optooki configuration."
+msgstr ""
+
+#: includes/class-optooki-settings.php:249
+msgid "Connected, but the banner is suspended: the plan of your Optooki account must be settled (Billing page of the dashboard). Until then, no banner is shown and trackers stay blocked."
+msgstr ""
+
+#. translators: 1: publication number, 2: banner layout (box, bar, island, modal or panel).
+#: includes/class-optooki-settings.php:257
+#, php-format
+msgid "Connected! Publication #%1$s, layout \"%2$s\"."
+msgstr ""
+
+#: includes/class-optooki-settings.php:286
+msgid "Set in wp-config.php: it cannot be changed here."
+msgstr ""
+
+#: includes/class-optooki-settings.php:311
+msgid "Cookie consent banner and consent records."
+msgstr ""
+
+#: includes/class-optooki-settings.php:319
+msgid "Not configured"
+msgstr ""
+
 #. translators: 1: saved server address, 2: address of the official Optooki server.
-#: includes/class-optooki-settings.php:321
+#: includes/class-optooki-settings.php:333
 #, php-format
 msgid "The saved server address (%1$s) is neither an official Optooki server nor the self-hosted server declared in wp-config.php: the banner is loaded from %2$s instead."
 msgstr ""
 
-#: includes/class-optooki-connect.php:237
-msgid "Connected to Optooki. The site ID is filled in and the dashboard widget is ready."
+#: includes/class-optooki-settings.php:358
+msgid "Optooki sections"
 msgstr ""
 
-#: includes/class-optooki-connect.php:239
-msgid "Disconnected. The banner keeps working with the same site ID."
-msgstr ""
-
-#: includes/class-optooki-connect.php:241
-msgid "Connection cancelled."
-msgstr ""
-
-#: includes/class-optooki-connect.php:243
-msgid "The Optooki server could not be reached. Try again in a moment."
-msgstr ""
-
-#: includes/class-optooki-connect.php:246
-msgid "The connection link has expired or was already used. Click \"Connect to Optooki\" again."
-msgstr ""
-
-#: includes/class-optooki-connect.php:299
-msgid "Optooki: cookie consent"
-msgstr ""
-
-#: includes/class-optooki-connect.php:349
-msgid "Connect your Optooki account to set up the banner in one click and follow your consents here."
-msgstr ""
-
-#: includes/class-optooki-connect.php:350
-msgid "Connect your Optooki account to follow your consents and the last scan here."
-msgstr ""
-
-#: includes/class-optooki-connect.php:354 includes/class-optooki-settings.php:368 includes/class-optooki-settings.php:414
-msgid "Connect to Optooki"
-msgstr ""
-
-#: includes/class-optooki-connect.php:363
-msgid "The Optooki server could not be reached. The figures will come back on their own."
-msgstr ""
-
-#: includes/class-optooki-connect.php:379
-msgid "Banner published"
-msgstr ""
-
-#: includes/class-optooki-connect.php:381
-msgid "Not published yet"
-msgstr ""
-
-#: includes/class-optooki-connect.php:388
-msgid "accept all"
-msgstr ""
-
-#: includes/class-optooki-connect.php:392
-msgid "consents in 30 days"
-msgstr ""
-
-#: includes/class-optooki-connect.php:398
-msgid "Accept all"
-msgstr ""
-
-#: includes/class-optooki-connect.php:398
-msgid "Other choices"
-msgstr ""
-
-#. translators: 1: date of the last scan, 2: number of problems, 3: number of warnings.
-#: includes/class-optooki-connect.php:406
-#, php-format
-msgid "Last scan on %1$s. Problems: %2$d, warnings: %3$d."
-msgstr ""
-
-#: includes/class-optooki-connect.php:413
-msgid "No scan yet: run one from the Optooki dashboard to check your cookies."
-msgstr ""
-
-#: includes/class-optooki-connect.php:419 includes/class-optooki-settings.php:361
-msgid "Open the Optooki dashboard"
+#: includes/class-optooki-settings.php:378
+msgid "Connection"
 msgstr ""
 
 #. translators: %s: name of the site in the Optooki dashboard.
-#: includes/class-optooki-settings.php:352
+#: includes/class-optooki-settings.php:388
 #, php-format
 msgid "Connected to \"%s\" in Optooki"
 msgstr ""
 
-#: includes/class-optooki-settings.php:358
+#: includes/class-optooki-settings.php:394
 msgid "The banner settings are filled in. The figures show up in the Optooki widget of your WordPress dashboard."
 msgstr ""
 
-#: includes/class-optooki-settings.php:363
+#: includes/class-optooki-settings.php:399
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-optooki-settings.php:369
+#: includes/class-optooki-settings.php:405
 msgid "Sign in to Optooki, pick or create the site: the settings below are filled in for you. No account yet? You can create one on the way."
 msgstr ""
 
-#: includes/class-optooki-settings.php:373
+#: includes/class-optooki-settings.php:409
 msgid "Enter the values by hand"
 msgstr ""
 
-#: includes/class-optooki-settings.php:414
+#: includes/class-optooki-settings.php:410
+msgid "You will find these values in your Optooki dashboard, in the \"Installation\" tab of the site."
+msgstr ""
+
+#: includes/class-optooki-settings.php:413
+msgid "Server URL"
+msgstr ""
+
+#: includes/class-optooki-settings.php:423
+msgid "The server and the site ID are set in wp-config.php: they cannot be changed here."
+msgstr ""
+
+#: includes/class-optooki-settings.php:427
+msgid "Test the connection"
+msgstr ""
+
+#: includes/class-optooki-settings.php:435
+msgid "Behavior"
+msgstr ""
+
+#: includes/class-optooki-settings.php:437
+msgid "Show the banner"
+msgstr ""
+
+#: includes/class-optooki-settings.php:437
+msgid "Adds the Optooki script at the very top of the <head> on every public page."
+msgstr ""
+
+#: includes/class-optooki-settings.php:438
+msgid "Block trackers automatically"
+msgstr ""
+
+#: includes/class-optooki-settings.php:438
+msgid "Holds the scripts and embeds (videos, maps…) of the services declared in your Optooki dashboard until the visitor consents."
+msgstr ""
+
+#: includes/class-optooki-settings.php:438
+msgid "Holds the scripts and embeds of the services declared in your Optooki dashboard until the visitor consents. Until the list is read, common trackers (Google Analytics, Meta, YouTube…) are held."
+msgstr ""
+
+#: includes/class-optooki-settings.php:439
+msgid "WP Consent API compatibility"
+msgstr ""
+
+#: includes/class-optooki-settings.php:439
+msgid "Shares the visitor's choices with compatible plugins (WooCommerce, Site Kit…). Requires the WP Consent API plugin."
+msgstr ""
+
+#: includes/class-optooki-settings.php:440
+msgid "Hide for administrators"
+msgstr ""
+
+#: includes/class-optooki-settings.php:440
+msgid "The banner is not loaded for logged-in administrators."
+msgstr ""
+
+#: includes/class-optooki-settings.php:445
+msgid "Save settings"
+msgstr ""
+
+#: includes/class-optooki-settings.php:451
+msgid "Set up in 3 steps"
+msgstr ""
+
+#: includes/class-optooki-settings.php:453
 msgid "and pick or create your site: the settings fill in on their own."
 msgstr ""
 
-#: includes/class-optooki-settings.php:415
+#: includes/class-optooki-settings.php:454
 msgid "Customize the banner"
 msgstr ""
 
-#: includes/class-optooki-settings.php:415
+#: includes/class-optooki-settings.php:454
 msgid "in the Optooki dashboard."
 msgstr ""
 
-#: includes/class-optooki-settings.php:416
+#: includes/class-optooki-settings.php:455
+msgid "Publish"
+msgstr ""
+
+#: includes/class-optooki-settings.php:455
 msgid "the configuration. You are live!"
+msgstr ""
+
+#: includes/class-optooki-settings.php:460
+msgid "Banner script"
+msgstr ""
+
+#: includes/class-optooki-settings.php:463
+msgid "Copy"
+msgstr ""
+
+#: includes/class-optooki-settings.php:465
+msgid "Loaded automatically at the top of every page: there is nothing to paste into your theme."
+msgstr ""
+
+#: includes/class-optooki-settings.php:469
+msgid "Cookie policy page"
+msgstr ""
+
+#: includes/class-optooki-settings.php:476
+msgid "Your page lists the cookies of the site, kept up to date from your Optooki dashboard."
+msgstr ""
+
+#: includes/class-optooki-settings.php:477
+msgid "The page is ready as a draft: read it, then publish it."
+msgstr ""
+
+#: includes/class-optooki-settings.php:482
+msgid "Edit the page"
+msgstr ""
+
+#: includes/class-optooki-settings.php:484
+msgid "View"
+msgstr ""
+
+#: includes/class-optooki-settings.php:488
+msgid "A page with a short text, the \"Manage cookies\" button and the list of cookies, which follows your Optooki dashboard. Created as a draft."
+msgstr ""
+
+#: includes/class-optooki-settings.php:489
+msgid "Create the page"
+msgstr ""
+
+#: includes/class-optooki-settings.php:494
+msgid "Blocks and shortcodes"
+msgstr ""
+
+#: includes/class-optooki-settings.php:495
+msgid "In the block editor and in Elementor, look for \"Manage cookies button\" and \"Cookie list\". Elsewhere:"
+msgstr ""
+
+#: includes/class-optooki-settings.php:498
+msgid "\"Manage cookies\" button (label and class attributes)."
+msgstr ""
+
+#: includes/class-optooki-settings.php:500
+msgid "Table of cookies by category, for your cookie policy."
+msgstr ""
+
+#: includes/class-optooki-settings.php:502
+msgid "Use this custom link in a menu to open the preferences."
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:26
+#: assets/blocks.js:24
+msgid "Manage cookies button"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:48
+#: includes/elementor/class-optooki-elementor-widgets.php:76
+msgid "Button"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:52
+msgid "Label"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:61
+msgid "Alignment"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:64
+msgid "Left"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:65
+msgid "Center"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:66
+msgid "Right"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:90
+msgid "Text color"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:98
+msgid "Background color"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:106
+msgid "Padding"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:115
+msgid "Border radius"
+msgstr ""
+
+#: includes/elementor/class-optooki-elementor-widgets.php:173
+msgid "On the site, the banner fills this place with the table of cookies, in the visitor's language. The services come from your Optooki dashboard."
+msgstr ""
+
+#: assets/blocks.js:25
+msgid "Button that opens the cookie preferences of the Optooki banner."
+msgstr ""
+
+#: assets/blocks.js:66
+msgid "Table of the cookies of the site by category, kept up to date from your Optooki dashboard. For your cookie policy."
+msgstr ""
+
+#: assets/blocks.js:103
+msgid "On the site, the banner fills this place with the table of cookies, in the visitor's language. Preview of the declared services:"
+msgstr ""
+
+#: blocks/cookie-list/block.json
+msgctxt "block title"
+msgid "Cookie list"
+msgstr ""
+
+#: blocks/cookie-list/block.json
+msgctxt "block description"
+msgid "Table of the cookies of the site by category, kept up to date from your Optooki dashboard. For your cookie policy."
+msgstr ""
+
+#: blocks/cookie-list/block.json
+#: blocks/preferences-button/block.json
+msgctxt "block keyword"
+msgid "cookies"
+msgstr ""
+
+#: blocks/cookie-list/block.json
+msgctxt "block keyword"
+msgid "cookie policy"
+msgstr ""
+
+#: blocks/cookie-list/block.json
+#: blocks/preferences-button/block.json
+msgctxt "block keyword"
+msgid "gdpr"
+msgstr ""
+
+#: blocks/cookie-list/block.json
+#: blocks/preferences-button/block.json
+msgctxt "block keyword"
+msgid "optooki"
+msgstr ""
+
+#: blocks/preferences-button/block.json
+msgctxt "block title"
+msgid "Manage cookies button"
+msgstr ""
+
+#: blocks/preferences-button/block.json
+msgctxt "block description"
+msgid "Button that opens the cookie preferences of the Optooki banner."
+msgstr ""
+
+#: blocks/preferences-button/block.json
+msgctxt "block keyword"
+msgid "consent"
 msgstr ""
