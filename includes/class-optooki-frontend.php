@@ -255,7 +255,8 @@ final class Optooki_Frontend {
 		$category = $found[0];
 		// $tag may hold inline scripts (wp_add_inline_script) before or after the external one:
 		// only the tag carrying src is held. A specific type (module…) is kept in data-cm-type,
-		// which the banner restores on activation.
+		// which the banner restores on activation. data-no-delay-js: WP-Optimize would otherwise
+		// move src to data-src, and the banner could not load the script after consent.
 		$result = preg_replace_callback(
 			'/<script\b([^>]*\ssrc=[^>]*)>/i',
 			static function ( array $m ) use ( $category ): string {
@@ -266,7 +267,7 @@ final class Optooki_Frontend {
 				$attrs = preg_replace( '/\stype=(["\']?)[^"\'\s>]*\1/i', '', $m[1] );
 				$keep  = '' !== $original && ! in_array( $original, array( 'text/javascript', 'application/javascript' ), true );
 				return sprintf(
-					'<script type="text/plain" data-cm-category="%s"%s%s>',
+					'<script type="text/plain" data-cm-category="%s" data-no-delay-js%s%s>',
 					esc_attr( $category ),
 					$keep ? sprintf( ' data-cm-type="%s"', esc_attr( $original ) ) : '',
 					(string) $attrs

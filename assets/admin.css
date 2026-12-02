@@ -199,14 +199,25 @@
   color: #b91c1c;
 }
 
-.optooki-wrap .button.optooki-button-secondary {
-  min-height: 36px;
+/* Boutons : une seule taille, texte centré verticalement (la hauteur de ligne de WordPress,
+   28 px, le calait en haut dès que le bouton était plus haut qu'elle). */
+.optooki-wrap .button.optooki-button-secondary,
+.optooki-wrap .button.optooki-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.optooki-wrap .button.optooki-button-secondary {
   border-color: var(--optooki-border);
   background: #fff;
   color: var(--optooki-text);
-  font-weight: 600;
 }
 
 .optooki-wrap .button.optooki-button-secondary:hover:not(:disabled) {
@@ -215,17 +226,14 @@
 }
 
 .optooki-wrap .button.optooki-button-primary {
-  min-height: 40px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid var(--optooki-primary);
   background: var(--optooki-primary);
-  font-weight: 600;
-  box-shadow: 0 4px 12px -4px rgba(102, 4, 211, 0.5);
+  box-shadow: none;
 }
 
 .optooki-wrap .button.optooki-button-primary:hover,
 .optooki-wrap .button.optooki-button-primary:focus {
+  border-color: var(--optooki-primary-hover);
   background: var(--optooki-primary-hover);
 }
 
@@ -683,7 +691,7 @@
 }
 
 .optooki-widget__health {
-  margin: 10px 0 0;
+  /* Marges : le pas commun du widget (.optooki-widget > *). */
   padding: 8px 12px;
   border: 1px solid #fde68a;
   border-radius: 8px;

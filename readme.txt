@@ -4,7 +4,7 @@ Tags: cookie consent, gdpr, cookie banner, consent mode, privacy
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ The plugin is free and complete: it has no premium version and no locked feature
 
 = Works with your other plugins =
 
-* Caching and optimization plugins: the banner is excluded automatically from delay, deferral and combination in WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer, W3 Total Cache and Cloudflare Rocket Loader. For other optimizers, the settings page says what to exclude.
+* Caching and optimization plugins: the banner is excluded automatically from delay, deferral and combination in WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer, W3 Total Cache, WP-Optimize and Cloudflare Rocket Loader. For other optimizers, the settings page says what to exclude.
 * Tracking plugins (Site Kit, PixelYourSite, GTM4WP, MonsterInsights, WooCommerce, Jetpack, HubSpot…): the settings page checks that their service is declared in your dashboard, and that WP Consent API is installed when they need it.
 * Another cookie banner plugin still active (Complianz, CookieYes, Cookiebot…) is flagged, since visitors would be asked twice.
 
@@ -151,7 +151,7 @@ Yes. Tick "Do not open the banner on this page" in the "Cookie banner" box of th
 
 = I use a caching or optimization plugin (WP Rocket, Autoptimize, LiteSpeed Cache…) =
 
-WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer, W3 Total Cache and Cloudflare Rocket Loader are handled automatically. For another optimizer, exclude the Optooki script (it carries the `data-optooki` attribute) from the "defer", "delay JavaScript execution" and "combine JavaScript files" options; the state card of the settings page reminds you when one is active. The script must stay the first of the page, loaded synchronously: this is what lets it block trackers before they run.
+WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer, W3 Total Cache, WP-Optimize and Cloudflare Rocket Loader are handled automatically. For another optimizer, exclude the Optooki script (it carries the `data-optooki` attribute) from the "defer", "delay JavaScript execution" and "combine JavaScript files" options; the state card of the settings page reminds you when one is active. The script must stay the first of the page, loaded synchronously: this is what lets it block trackers before they run.
 
 = Consent records do not appear for my staging site =
 
@@ -183,6 +183,11 @@ The admin screens are written in English, with French, German, Spanish and Itali
 
 == Changelog ==
 
+= 1.2.1 =
+* WP-Optimize is now handled automatically: the banner and the held scripts are left out of its delay, deferral and merging.
+* The number of undeclared cookies follows the services declared in the dashboard, without waiting for a new scan, and the cookies declared but not published yet are counted apart.
+* Spacing fixed in the admin dashboard widget.
+
 = 1.2.0 =
 * New: the scripts and embeds of the services declared in the Optooki dashboard are held until consent, not only a fixed list of common trackers.
 * New: a card at the top of the settings page shows the state of the installation, with a button to fix each point, also in Tools > Site Health.
@@ -211,6 +216,9 @@ The admin screens are written in English, with French, German, Spanish and Itali
 
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Handles WP-Optimize automatically, and keeps the count of undeclared cookies up to date.
 
 = 1.2.0 =
 Holds the services declared in your dashboard, shows the state of the installation, adds blocks, a cookie policy page and the consent records in WordPress.

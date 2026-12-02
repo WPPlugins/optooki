@@ -38,6 +38,9 @@ class Optooki_Compat {
 		add_filter( 'litespeed_optm_js_defer_exc', array( __CLASS__, 'add_banner_attribute' ) );
 		// Autoptimize: the banner tag carries data-noptimize; held scripts (text/plain) are skipped.
 		add_filter( 'autoptimize_filter_js_exclude', array( __CLASS__, 'autoptimize_exclude' ) );
+		// WP-Optimize: "delay JavaScript" skips tags carrying data-no-delay-js (banner and held
+		// scripts); minify and combination skip the addresses of this list, matched as substrings.
+		add_filter( 'wp-optimize-minify-default-exclusions', array( __CLASS__, 'wpo_exclusions' ) );
 	}
 
 	/**
@@ -53,6 +56,7 @@ class Optooki_Compat {
 			'data-no-defer'          => '1',     // LiteSpeed Cache.
 			'data-no-minify'         => '1',
 			'data-pagespeed-no-defer' => true,   // PageSpeed module.
+			'data-no-delay-js'       => true,    // WP-Optimize.
 		);
 	}
 
@@ -140,6 +144,28 @@ class Optooki_Compat {
 	}
 
 	/**
+	 * WP-Optimize: addresses never minified, combined or deferred. The banner server, and every
+	 * pattern held until consent (the same substrings the plugin matches against script URLs).
+	 *
+	 * @param mixed $list Address substrings.
+	 * @return mixed
+	 */
+	public static function wpo_exclusions( $list ) {
+		if ( ! is_array( $list ) ) {
+			return $list;
+		}
+		$list = self::add_banner_host( $list );
+		if ( Optooki_Frontend::is_active() ) {
+			foreach ( Optooki_Frontend::patterns() as $entry ) {
+				if ( '' !== $entry[0] ) {
+					$list[] = $entry[0];
+				}
+			}
+		}
+		return array_values( array_unique( $list ) );
+	}
+
+	/**
 	 * W3 Total Cache: never minifies (that is, runs inside a combined file) the banner or a
 	 * script held until consent.
 	 *
@@ -214,7 +240,7 @@ class Optooki_Compat {
 			'sg-cachepress'    => array( 'name' => 'SiteGround Optimizer', 'handled' => true ),
 			'w3-total-cache'   => array( 'name' => 'W3 Total Cache', 'handled' => true ),
 			'perfmatters'      => array( 'name' => 'Perfmatters', 'handled' => false ),
-			'wp-optimize'      => array( 'name' => 'WP-Optimize', 'handled' => false ),
+			'wp-optimize'      => array( 'name' => 'WP-Optimize', 'handled' => true ),
 			'nitropack'        => array( 'name' => 'NitroPack', 'handled' => false ),
 			'flying-scripts'   => array( 'name' => 'Flying Scripts', 'handled' => false ),
 			'hummingbird-performance' => array( 'name' => 'Hummingbird', 'handled' => false ),

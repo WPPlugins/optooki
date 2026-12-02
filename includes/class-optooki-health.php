@@ -280,6 +280,12 @@ final class Optooki_Health {
 		// Last scan of the site.
 		if ( $link && is_array( $summary ) ) {
 			$scan = isset( $summary['lastScan'] ) && is_array( $summary['lastScan'] ) ? $summary['lastScan'] : null;
+			// The server counts against the services declared today: `undeclared` for the published
+			// banner, `undeclaredInDraft` for the draft. The gap is what is declared but not
+			// published yet (older servers only send the first one).
+			$published  = (int) ( $scan['undeclared'] ?? 0 );
+			$undeclared = isset( $scan['undeclaredInDraft'] ) ? min( $published, (int) $scan['undeclaredInDraft'] ) : $published;
+			$pending    = $published - $undeclared;
 			if ( ! $scan ) {
 				$items[] = self::item(
 					'scan',
@@ -288,9 +294,20 @@ final class Optooki_Health {
 					__( 'A scan lists the cookies your pages really set, and shows those you have not declared.', 'optooki' ),
 					array( self::dashboard_action( __( 'Run a scan', 'optooki' ), 'scanner' ) )
 				);
-			} elseif ( (int) ( $scan['undeclared'] ?? 0 ) > 0 ) {
-				$undeclared = (int) $scan['undeclared'];
-				$items[]    = self::item(
+			} elseif ( 0 === $undeclared && $pending > 0 ) {
+				$items[] = self::item(
+					'scan',
+					'recommended',
+					sprintf(
+						/* translators: %d: number of cookies declared in the dashboard but not published yet. */
+						_n( '%d declared cookie is not published yet', '%d declared cookies are not published yet', $pending, 'optooki' ),
+						$pending
+					),
+					__( 'They are declared in the Optooki dashboard, but the banner only holds them once you publish it again ("Publish" button at the top of the dashboard).', 'optooki' ),
+					array( self::dashboard_action( __( 'Publish in Optooki', 'optooki' ), 'cookies' ) )
+				);
+			} elseif ( $undeclared > 0 ) {
+				$items[] = self::item(
 					'scan',
 					'recommended',
 					sprintf(
@@ -298,7 +315,14 @@ final class Optooki_Health {
 						_n( '%d cookie found on your site is not declared', '%d cookies found on your site are not declared', $undeclared, 'optooki' ),
 						$undeclared
 					),
-					__( 'Add them to a service so that they are listed in the banner and held until consent.', 'optooki' ),
+					__( 'Add them to a service so that they are listed in the banner and held until consent.', 'optooki' )
+						. ( $pending > 0
+							? ' ' . sprintf(
+								/* translators: %d: number of cookies declared in the dashboard but not published yet. */
+								_n( '%d other is declared, but not published yet.', '%d others are declared, but not published yet.', $pending, 'optooki' ),
+								$pending
+							)
+							: '' ),
 					array(
 						self::dashboard_action( __( 'Declare them', 'optooki' ), 'cookies' ),
 						self::dashboard_action( __( 'See the scan', 'optooki' ), 'scanner' ),
@@ -408,7 +432,7 @@ final class Optooki_Health {
 					),
 					sprintf(
 						/* translators: 1: attribute of the banner script, 2: attribute of the held scripts. */
-						__( 'In its settings, exclude the scripts containing %1$s and %2$s from delay, deferral and combination.', 'optooki' ),
+						__( 'To speed up your pages, it can delay or merge the JavaScript: the banner would then show too late, and trackers could run before consent. Optooki cannot set it up by itself. In its JavaScript settings, add %1$s and %2$s to the scripts excluded from delay, deferral and merging.', 'optooki' ),
 						'data-optooki',
 						'data-cm-category'
 					),

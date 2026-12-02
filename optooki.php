@@ -3,7 +3,7 @@
  * Plugin Name:       Optooki
  * Plugin URI:        https://optooki.com/wordpress
  * Description:       GDPR cookie consent banner: blocks trackers until consent, Google Consent Mode v2, consent records and a preference center. Connects to your Optooki server.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Optooki
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OPTOOKI_VERSION', '1.2.0' );
+define( 'OPTOOKI_VERSION', '1.2.1' );
 define( 'OPTOOKI_FILE', __FILE__ );
 define( 'OPTOOKI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OPTOOKI_URL', plugin_dir_url( __FILE__ ) );
